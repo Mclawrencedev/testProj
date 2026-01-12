@@ -16,7 +16,7 @@ export function ViewReportModal({
     offerings,
     donations,
     members,
-    attendance
+    attendanceEvents
   } = useData();
   if (!reportType) return null;
   const renderFinancialReport = () => {
@@ -60,8 +60,8 @@ export function ViewReportModal({
       </div>;
   };
   const renderAttendanceReport = () => {
-    const totalAttendance = attendance.reduce((sum, a) => sum + a.actual, 0);
-    const avgAttendance = attendance.length > 0 ? Math.round(totalAttendance / attendance.length) : 0;
+    const totalAttendance = attendanceEvents.reduce((sum, a) => sum + (a.actual || 0), 0);
+    const avgAttendance = attendanceEvents.length > 0 ? Math.round(totalAttendance / attendanceEvents.length) : 0;
     return <div className="space-y-6">
         <div className="grid grid-cols-2 gap-4">
           <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl p-5">
@@ -77,20 +77,20 @@ export function ViewReportModal({
               <span className="text-sm font-bold">Total Events</span>
             </div>
             <p className="text-3xl font-bold text-slate-900">
-              {attendance.length}
+              {attendanceEvents.length}
             </p>
           </div>
         </div>
 
         <div className="space-y-3">
           <h4 className="font-bold text-slate-900">Recent Attendance</h4>
-          {attendance.slice(0, 5).map(record => <div key={record.id} className="bg-slate-50 rounded-xl p-4">
+          {attendanceEvents.slice(0, 5).map(record => <div key={record.id} className="bg-slate-50 rounded-xl p-4">
               <div className="flex items-center justify-between mb-2">
                 <span className="font-semibold text-slate-900">
                   {record.eventName}
                 </span>
                 <span className="text-xl font-bold text-blue-600">
-                  {record.actual}
+                  {record.actual || 0}
                 </span>
               </div>
               <p className="text-sm text-slate-600">{record.date}</p>

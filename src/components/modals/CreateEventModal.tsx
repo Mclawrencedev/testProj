@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, CalendarIcon, UsersIcon, ClockIcon, CheckCircleIcon } from 'lucide-react';
+import { X, CalendarIcon, UsersIcon, ClockIcon, CheckCircleIcon, ShieldIcon } from 'lucide-react';
 import { useData } from '../../contexts/DataContext';
 import { useAuth } from '../../contexts/AuthContext';
 interface CreateEventModalProps {
@@ -24,6 +24,7 @@ export function CreateEventModal({
   const [time, setTime] = useState('');
   const [expected, setExpected] = useState('');
   const [trackingMethod, setTrackingMethod] = useState<'manual' | 'automatic'>('manual');
+  const [attendeeRestriction, setAttendeeRestriction] = useState<'all' | 'baptized' | 'committee'>('all');
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
@@ -37,7 +38,8 @@ export function CreateEventModal({
       attendees: [],
       trackingMethod,
       status: 'scheduled',
-      createdBy: user.email
+      createdBy: user.email,
+      attendeeRestriction
     });
     // Reset form
     setEventName('');
@@ -46,6 +48,7 @@ export function CreateEventModal({
     setTime('');
     setExpected('');
     setTrackingMethod('manual');
+    setAttendeeRestriction('all');
     onClose();
   };
   return <AnimatePresence>
@@ -124,6 +127,29 @@ export function CreateEventModal({
                   <UsersIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                   <input type="number" value={expected} onChange={e => setExpected(e.target.value)} placeholder="0" className="w-full pl-12 pr-4 py-3 border-2 border-slate-200 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 focus:outline-none text-lg font-semibold transition-all" required min="0" />
                 </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="block text-sm font-semibold text-slate-700 flex items-center gap-2">
+                  <ShieldIcon className="w-4 h-4" />
+                  Who Can Attend?
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  <button type="button" onClick={() => setAttendeeRestriction('all')} className={`px-3 py-3 rounded-xl font-semibold transition-all text-sm ${attendeeRestriction === 'all' ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}>
+                    Everyone
+                  </button>
+                  <button type="button" onClick={() => setAttendeeRestriction('baptized')} className={`px-3 py-3 rounded-xl font-semibold transition-all text-sm ${attendeeRestriction === 'baptized' ? 'bg-gradient-to-r from-blue-500 to-cyan-600 text-white shadow-lg' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}>
+                    Baptized
+                  </button>
+                  <button type="button" onClick={() => setAttendeeRestriction('committee')} className={`px-3 py-3 rounded-xl font-semibold transition-all text-sm ${attendeeRestriction === 'committee' ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}>
+                    Committee
+                  </button>
+                </div>
+                <p className="text-xs text-slate-500 mt-2">
+                  {attendeeRestriction === 'all' && 'Open to all members and visitors'}
+                  {attendeeRestriction === 'baptized' && 'Only baptized members can attend'}
+                  {attendeeRestriction === 'committee' && 'Only committee members can attend'}
+                </p>
               </div>
 
               <div className="space-y-2">

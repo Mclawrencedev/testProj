@@ -7,6 +7,7 @@ export interface Offering {
   amount: number;
   date: string;
   method: string;
+  currency: string;
 }
 export interface Donation {
   id: string;
@@ -26,11 +27,15 @@ export interface Member {
   status: 'Active' | 'Inactive';
   joinDate: string;
   avatar: string;
-  role?: 'member' | 'pastor' | 'secretary' | 'treasurer' | 'admin';
+  role?: 'member' | 'pastor' | 'secretary' | 'treasurer' | 'admin' | 'inventory_manager';
   isSuspended?: boolean;
   suspensionReason?: string;
   suspendedBy?: string;
   suspendedDate?: string;
+  suspensionEndDate?: string;
+  suspensionType?: 'permanent' | 'temporary';
+  isBaptized?: boolean;
+  isCommittee?: boolean;
 }
 export interface InventoryItem {
   id: string;
@@ -58,6 +63,7 @@ export interface AttendanceEvent {
   status: 'scheduled' | 'completed';
   createdBy: string;
   recordedBy?: string;
+  attendeeRestriction?: 'all' | 'baptized' | 'committee';
 }
 export interface Announcement {
   id: string;
@@ -69,9 +75,43 @@ export interface Announcement {
   color: string;
   createdBy: string;
 }
+export interface Visitor {
+  id: string;
+  name: string;
+  phone?: string;
+  email?: string;
+  visitDate: string;
+  invitedBy?: string;
+  notes?: string;
+}
+export interface MissionActivity {
+  id: string;
+  name: string;
+  description: string;
+  targetAmount: number;
+  currentAmount: number;
+  dueDate: string;
+  status: 'active' | 'completed';
+  createdBy: string;
+  contributions: {
+    userId: string;
+    userName: string;
+    amount: number;
+    date: string;
+  }[];
+}
+export interface MemberActivity {
+  id: string;
+  memberId: string;
+  memberName: string;
+  activityType: string;
+  date: string;
+  notes?: string;
+}
 interface DataContextType {
   offerings: Offering[];
   addOffering: (offering: Omit<Offering, 'id'>) => void;
+  addBulkOfferings: (offerings: Omit<Offering, 'id'>[]) => void;
   donations: Donation[];
   addDonation: (donation: Omit<Donation, 'id'>) => void;
   members: Member[];
@@ -79,7 +119,10 @@ interface DataContextType {
   updateMember: (id: string, member: Partial<Member>) => void;
   deleteMember: (id: string) => void;
   changeUserRole: (memberId: string, newRole: Member['role'], changedBy: string) => void;
-  suspendUser: (memberId: string, reason: string, suspendedBy: string) => void;
+  suspendUser: (memberId: string, reason: string, suspendedBy: string, duration?: {
+    type: 'permanent' | 'temporary';
+    days?: number;
+  }) => void;
   unsuspendUser: (memberId: string) => void;
   inventory: InventoryItem[];
   addInventoryItem: (item: Omit<InventoryItem, 'id' | 'history'>) => void;
@@ -91,6 +134,13 @@ interface DataContextType {
   addAnnouncement: (announcement: Omit<Announcement, 'id'>) => void;
   updateAnnouncement: (id: string, announcement: Partial<Announcement>) => void;
   deleteAnnouncement: (id: string) => void;
+  visitors: Visitor[];
+  addVisitor: (visitor: Omit<Visitor, 'id'>) => void;
+  missionActivities: MissionActivity[];
+  addMissionActivity: (activity: Omit<MissionActivity, 'id' | 'currentAmount' | 'contributions'>) => void;
+  contributeToMission: (activityId: string, userId: string, userName: string, amount: number) => void;
+  memberActivities: MemberActivity[];
+  addMemberActivity: (activity: Omit<MemberActivity, 'id'>) => void;
 }
 const DataContext = createContext<DataContextType | undefined>(undefined);
 // Mock initial data
@@ -101,7 +151,8 @@ const INITIAL_OFFERINGS: Offering[] = [{
   type: 'Tithes & Offerings',
   amount: 500,
   date: '2024-01-15',
-  method: 'Cash'
+  method: 'Cash',
+  currency: 'USD'
 }, {
   id: '2',
   userId: 'member@church.com',
@@ -109,7 +160,8 @@ const INITIAL_OFFERINGS: Offering[] = [{
   type: 'Building Fund',
   amount: 200,
   date: '2024-01-15',
-  method: 'Check'
+  method: 'Check',
+  currency: 'USD'
 }];
 const INITIAL_DONATIONS: Donation[] = [{
   id: '1',
@@ -252,6 +304,9 @@ const INITIAL_ANNOUNCEMENTS: Announcement[] = [{
   color: 'from-indigo-500 to-purple-500',
   createdBy: 'admin@church.com'
 }];
+const INITIAL_VISITORS: Visitor[] = [];
+const INITIAL_MISSION_ACTIVITIES: MissionActivity[] = [];
+const INITIAL_MEMBER_ACTIVITIES: MemberActivity[] = [];
 export function DataProvider({
   children
 }: {
@@ -263,12 +318,22 @@ export function DataProvider({
   const [inventory, setInventory] = useState<InventoryItem[]>(INITIAL_INVENTORY);
   const [attendanceEvents, setAttendanceEvents] = useState<AttendanceEvent[]>(INITIAL_ATTENDANCE_EVENTS);
   const [announcements, setAnnouncements] = useState<Announcement[]>(INITIAL_ANNOUNCEMENTS);
+  const [visitors, setVisitors] = useState<Visitor[]>(INITIAL_VISITORS);
+  const [missionActivities, setMissionActivities] = useState<MissionActivity[]>(INITIAL_MISSION_ACTIVITIES);
+  const [memberActivities, setMemberActivities] = useState<MemberActivity[]>(INITIAL_MEMBER_ACTIVITIES);
   const addOffering = (offering: Omit<Offering, 'id'>) => {
     const newOffering = {
       ...offering,
       id: Date.now().toString()
     };
     setOfferings(prev => [newOffering, ...prev]);
+  };
+  const addBulkOfferings = (offerings: Omit<Offering, 'id'>[]) => {
+    const newOfferings = offerings.map((offering, index) => ({
+      ...offering,
+      id: (Date.now() + index).toString()
+    }));
+    setOfferings(prev => [...newOfferings, ...prev]);
   };
   const addDonation = (donation: Omit<Donation, 'id'>) => {
     const newDonation = {
@@ -306,15 +371,27 @@ export function DataProvider({
       return m;
     }));
   };
-  const suspendUser = (memberId: string, reason: string, suspendedBy: string) => {
+  const suspendUser = (memberId: string, reason: string, suspendedBy: string, duration?: {
+    type: 'permanent' | 'temporary';
+    days?: number;
+  }) => {
     setMembers(prev => prev.map(m => {
       if (m.id === memberId) {
+        const suspendedDate = new Date().toISOString().split('T')[0];
+        let suspensionEndDate: string | undefined = undefined;
+        if (duration?.type === 'temporary' && duration.days) {
+          const endDate = new Date();
+          endDate.setDate(endDate.getDate() + duration.days);
+          suspensionEndDate = endDate.toISOString().split('T')[0];
+        }
         return {
           ...m,
           isSuspended: true,
           suspensionReason: reason,
           suspendedBy,
-          suspendedDate: new Date().toISOString().split('T')[0],
+          suspendedDate,
+          suspensionEndDate,
+          suspensionType: duration?.type || 'permanent',
           status: 'Inactive' as const
         };
       }
@@ -330,6 +407,8 @@ export function DataProvider({
           suspensionReason: undefined,
           suspendedBy: undefined,
           suspendedDate: undefined,
+          suspensionEndDate: undefined,
+          suspensionType: undefined,
           status: 'Active' as const
         };
       }
@@ -397,9 +476,50 @@ export function DataProvider({
   const deleteAnnouncement = (id: string) => {
     setAnnouncements(prev => prev.filter(a => a.id !== id));
   };
+  const addVisitor = (visitor: Omit<Visitor, 'id'>) => {
+    const newVisitor = {
+      ...visitor,
+      id: Date.now().toString()
+    };
+    setVisitors(prev => [newVisitor, ...prev]);
+  };
+  const addMissionActivity = (activity: Omit<MissionActivity, 'id' | 'currentAmount' | 'contributions'>) => {
+    const newActivity = {
+      ...activity,
+      id: Date.now().toString(),
+      currentAmount: 0,
+      contributions: []
+    };
+    setMissionActivities(prev => [newActivity, ...prev]);
+  };
+  const contributeToMission = (activityId: string, userId: string, userName: string, amount: number) => {
+    setMissionActivities(prev => prev.map(activity => {
+      if (activity.id === activityId) {
+        return {
+          ...activity,
+          currentAmount: activity.currentAmount + amount,
+          contributions: [...activity.contributions, {
+            userId,
+            userName,
+            amount,
+            date: new Date().toISOString().split('T')[0]
+          }]
+        };
+      }
+      return activity;
+    }));
+  };
+  const addMemberActivity = (activity: Omit<MemberActivity, 'id'>) => {
+    const newActivity = {
+      ...activity,
+      id: Date.now().toString()
+    };
+    setMemberActivities(prev => [newActivity, ...prev]);
+  };
   return <DataContext.Provider value={{
     offerings,
     addOffering,
+    addBulkOfferings,
     donations,
     addDonation,
     members,
@@ -418,7 +538,14 @@ export function DataProvider({
     announcements,
     addAnnouncement,
     updateAnnouncement,
-    deleteAnnouncement
+    deleteAnnouncement,
+    visitors,
+    addVisitor,
+    missionActivities,
+    addMissionActivity,
+    contributeToMission,
+    memberActivities,
+    addMemberActivity
   }}>
       {children}
     </DataContext.Provider>;

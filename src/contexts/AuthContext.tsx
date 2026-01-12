@@ -1,5 +1,5 @@
-import { useState, createContext, useContext, ReactNode } from 'react';
-export type UserRole = 'admin' | 'treasurer' | 'pastor' | 'secretary' | 'member' | 'guest';
+import React, { useState, createContext, useContext } from 'react';
+export type UserRole = 'admin' | 'treasurer' | 'pastor' | 'secretary' | 'member' | 'guest' | 'inventory_manager';
 export interface User {
   email: string;
   name: string;
@@ -33,7 +33,7 @@ const MOCK_USERS: Record<string, {
       email: 'treasurer@church.com',
       name: 'Sarah Williams',
       role: 'treasurer',
-      permissions: ['offerings', 'reports', 'inventory']
+      permissions: ['offerings', 'reports']
     }
   },
   'pastor@church.com': {
@@ -61,6 +61,15 @@ const MOCK_USERS: Record<string, {
       name: 'John Smith',
       role: 'member',
       permissions: ['give', 'projects', 'announcements', 'view-contributions']
+    }
+  },
+  'inventory@church.com': {
+    password: 'inventory123',
+    user: {
+      email: 'inventory@church.com',
+      name: 'James Wilson',
+      role: 'inventory_manager',
+      permissions: ['inventory']
     }
   },
   guest: {
@@ -96,8 +105,8 @@ export function AuthProvider({
     logout,
     isAuthenticated: !!user
   }}>
-    {children}
-  </AuthContext.Provider>;
+      {children}
+    </AuthContext.Provider>;
 }
 export function useAuth() {
   const context = useContext(AuthContext);

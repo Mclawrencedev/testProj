@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, UserPlusIcon, MailIcon, PhoneIcon, CalendarIcon } from 'lucide-react';
+import { X, UserPlusIcon, MailIcon, PhoneIcon, CalendarIcon, CheckCircleIcon } from 'lucide-react';
 import { useData } from '../../contexts/DataContext';
 interface AddMemberModalProps {
   isOpen: boolean;
@@ -16,10 +16,31 @@ export function AddMemberModal({
     addMember,
     updateMember
   } = useData();
-  const [name, setName] = useState(editMember?.name || '');
-  const [email, setEmail] = useState(editMember?.email || '');
-  const [phone, setPhone] = useState(editMember?.phone || '');
-  const [status, setStatus] = useState<'Active' | 'Inactive'>(editMember?.status || 'Active');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [status, setStatus] = useState<'Active' | 'Inactive'>('Active');
+  const [isBaptized, setIsBaptized] = useState(false);
+  const [isCommittee, setIsCommittee] = useState(false);
+  // Update form when editMember changes
+  useEffect(() => {
+    if (editMember) {
+      setName(editMember.name || '');
+      setEmail(editMember.email || '');
+      setPhone(editMember.phone || '');
+      setStatus(editMember.status || 'Active');
+      setIsBaptized(editMember.isBaptized || false);
+      setIsCommittee(editMember.isCommittee || false);
+    } else {
+      // Reset form when not editing
+      setName('');
+      setEmail('');
+      setPhone('');
+      setStatus('Active');
+      setIsBaptized(false);
+      setIsCommittee(false);
+    }
+  }, [editMember]);
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (editMember) {
@@ -27,7 +48,9 @@ export function AddMemberModal({
         name,
         email,
         phone,
-        status
+        status,
+        isBaptized,
+        isCommittee
       });
     } else {
       const initials = name.split(' ').map(n => n[0]).join('').toUpperCase();
@@ -37,7 +60,9 @@ export function AddMemberModal({
         phone,
         status,
         joinDate: new Date().toISOString().split('T')[0],
-        avatar: initials
+        avatar: initials,
+        isBaptized,
+        isCommittee
       });
     }
     onClose();
@@ -59,7 +84,7 @@ export function AddMemberModal({
       }} exit={{
         scale: 0.9,
         opacity: 0
-      }} onClick={e => e.stopPropagation()} className="bg-white rounded-3xl p-8 max-w-md w-full space-y-6">
+      }} onClick={e => e.stopPropagation()} className="bg-white rounded-3xl p-8 max-w-md w-full space-y-6 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <h3 className="text-2xl font-bold text-slate-900">
                 {editMember ? 'Edit Member' : 'Add New Member'}
@@ -105,6 +130,23 @@ export function AddMemberModal({
                   {(['Active', 'Inactive'] as const).map(s => <button key={s} type="button" onClick={() => setStatus(s)} className={`px-4 py-3 rounded-xl font-semibold transition-all ${status === s ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}>
                       {s}
                     </button>)}
+                </div>
+              </div>
+
+              {/* New Fields */}
+              <div className="space-y-3 pt-2">
+                <label className="block text-sm font-semibold text-slate-700">
+                  Member Attributes
+                </label>
+                <div className="space-y-2">
+                  <button type="button" onClick={() => setIsBaptized(!isBaptized)} className={`w-full px-4 py-3 rounded-xl font-semibold transition-all flex items-center justify-between ${isBaptized ? 'bg-gradient-to-r from-blue-500 to-cyan-600 text-white shadow-lg' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}>
+                    <span>Baptized Member</span>
+                    {isBaptized && <CheckCircleIcon className="w-5 h-5" />}
+                  </button>
+                  <button type="button" onClick={() => setIsCommittee(!isCommittee)} className={`w-full px-4 py-3 rounded-xl font-semibold transition-all flex items-center justify-between ${isCommittee ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}>
+                    <span>Committee Member</span>
+                    {isCommittee && <CheckCircleIcon className="w-5 h-5" />}
+                  </button>
                 </div>
               </div>
 
