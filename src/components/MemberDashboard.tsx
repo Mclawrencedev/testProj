@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../contexts/AuthContext';
-import { LogOutIcon, UserIcon, HeartIcon, BellIcon, FolderIcon, HistoryIcon } from 'lucide-react';
+import { LogOutIcon, UserIcon, HeartIcon, BellIcon, FolderIcon, HistoryIcon, UsersIcon } from 'lucide-react';
 import { GiveSection } from './GiveSection';
 import { AnnouncementsSection } from './AnnouncementsSection';
 import { ProjectsSection } from './ProjectsSection';
 import { ContributionHistorySection } from './ContributionHistorySection';
+import { EventVisitorsSection } from './EventVisitorsSection';
+import { CurrencySelector } from './CurrencySelector';
 export function MemberDashboard() {
   const {
     user,
@@ -24,6 +26,10 @@ export function MemberDashboard() {
     id: 'projects',
     label: 'Projects',
     icon: FolderIcon
+  }, {
+    id: 'visitors',
+    label: 'Visitors',
+    icon: UsersIcon
   }, {
     id: 'history',
     label: 'My History',
@@ -79,7 +85,13 @@ export function MemberDashboard() {
           {activeSection === 'give' && <GiveSection />}
           {activeSection === 'announcements' && <AnnouncementsSection />}
           {activeSection === 'projects' && <ProjectsSection />}
+          {activeSection === 'visitors' && <EventVisitorsSection />}
           {activeSection === 'history' && <ContributionHistorySection />}
+        </div>
+
+        {/* Currency Selector */}
+        <div className="bg-white border-t border-slate-200 p-4">
+          <CurrencySelector />
         </div>
       </div>
     </div>;

@@ -1,6 +1,7 @@
 import React from 'react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { DataProvider } from './contexts/DataContext';
+import { CurrencyProvider } from './contexts/CurrencyContext';
 import { LoginPage } from './pages/LoginPage';
 import { RoleBasedDashboard } from './components/RoleBasedDashboard';
 function AppContent() {
@@ -14,8 +15,10 @@ function AppContent() {
 }
 export function App() {
   return <AuthProvider>
-      <DataProvider>
-        <AppContent />
-      </DataProvider>
+      <CurrencyProvider>
+        <DataProvider>
+          <AppContent />
+        </DataProvider>
+      </CurrencyProvider>
     </AuthProvider>;
 }

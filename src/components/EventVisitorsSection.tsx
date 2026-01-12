@@ -1,0 +1,180 @@
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import { UsersIcon, UserPlusIcon, MailIcon, PhoneIcon, CalendarIcon, ClockIcon } from 'lucide-react';
+import { useData } from '../contexts/DataContext';
+import { useAuth } from '../contexts/AuthContext';
+import { CaptureVisitorModal } from './modals/CaptureVisitorModal';
+
+export function EventVisitorsSection() {
+  const {
+    eventVisitors,
+    attendanceEvents
+  } = useData();
+  const {
+    user
+  } = useAuth();
+
+  const [showCaptureModal, setShowCaptureModal] = useState(false);
+  const [selectedEventId, setSelectedEventId] = useState<string>('');
+  const [selectedEventName, setSelectedEventName] = useState<string>('');
+
+  const canCaptureVisitors = user?.role === 'admin' || user?.role === 'secretary';
+
+  // Get public events (where visitors can attend)
+  const publicEvents = attendanceEvents.filter(e => e.eventType === 'Service' || e.eventType === 'Special Event');
+
+  const handleCaptureClick = (eventId: string, eventName: string) => {
+    setSelectedEventId(eventId);
+    setSelectedEventName(eventName);
+    setShowCaptureModal(true);
+  };
+
+  const handleCloseModal = () => {
+    setShowCaptureModal(false);
+    setSelectedEventId('');
+    setSelectedEventName('');
+  };
+
+  const container = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1
+      }
+    }
+  };
+
+  const item = {
+    hidden: { opacity: 0, y: 20 },
+    show: { opacity: 1, y: 0 }
+  };
+
+  return <>
+    <motion.div variants={container} initial="hidden" animate="show" className="p-6 space-y-6">
+      <motion.div variants={item} className="flex items-center justify-between mb-2">
+        <div className="flex items-center gap-4">
+          <div className="w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-500/30">
+            <UsersIcon className="w-7 h-7 text-white" />
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold text-slate-900">
+              Event Visitors
+            </h2>
+            <p className="text-sm text-slate-600">
+              Track and manage public event visitors
+            </p>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Events with Visitor Capture */}
+      {canCaptureVisitors && publicEvents.length > 0 && (
+        <motion.div variants={item} className="space-y-3">
+          <h3 className="font-bold text-slate-900 text-lg">Capture Visitors</h3>
+          <div className="grid grid-cols-1 gap-3">
+            {publicEvents.map(event => (
+              <motion.button
+                key={event.id}
+                whileHover={{ y: -2 }}
+                onClick={() => handleCaptureClick(event.id, event.eventName)}
+                className="text-left bg-white border-2 border-emerald-200 rounded-2xl p-4 hover:shadow-lg transition-all"
+              >
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <h4 className="font-bold text-slate-900">{event.eventName}</h4>
+                    <div className="flex items-center gap-4 mt-2 text-sm text-slate-600">
+                      <span className="flex items-center gap-1">
+                        <CalendarIcon className="w-4 h-4" />
+                        {event.date}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <ClockIcon className="w-4 h-4" />
+                        {event.time}
+                      </span>
+                    </div>
+                  </div>
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-3 rounded-2xl shadow-lg"
+                  >
+                    <UserPlusIcon className="w-5 h-5" />
+                  </motion.button>
+                </div>
+              </motion.button>
+            ))}
+          </div>
+        </motion.div>
+      )}
+
+      {/* Visitors List */}
+      <motion.div variants={item} className="space-y-4">
+        <h3 className="font-bold text-slate-900 text-lg">
+          Captured Visitors ({eventVisitors.length})
+        </h3>
+        {eventVisitors.length === 0 ? (
+          <div className="text-center py-12 text-slate-500">
+            <UsersIcon className="w-12 h-12 mx-auto mb-3 opacity-50" />
+            <p>No visitors captured yet</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {eventVisitors.map((visitor, index) => (
+              <motion.div
+                key={visitor.id}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: index * 0.05 }}
+                className="bg-white border-2 border-slate-200 rounded-2xl p-5 hover:shadow-lg transition-all"
+              >
+                <div className="flex items-start justify-between mb-3">
+                  <div className="flex-1">
+                    <h4 className="font-bold text-slate-900 text-lg">{visitor.name}</h4>
+                    <p className="text-xs text-slate-500 mt-1">Event: {visitor.eventName}</p>
+                  </div>
+                  <div className="text-right text-xs text-slate-500">
+                    <p className="font-medium">{visitor.captureDate}</p>
+                    <p>{visitor.captureTime}</p>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  {visitor.email && (
+                    <div className="flex items-center gap-2 text-sm text-slate-600">
+                      <MailIcon className="w-4 h-4" />
+                      <span>{visitor.email}</span>
+                    </div>
+                  )}
+                  {visitor.phone && (
+                    <div className="flex items-center gap-2 text-sm text-slate-600">
+                      <PhoneIcon className="w-4 h-4" />
+                      <span>{visitor.phone}</span>
+                    </div>
+                  )}
+                </div>
+
+                {visitor.notes && (
+                  <div className="mt-3 pt-3 border-t border-slate-200">
+                    <p className="text-sm text-slate-600"><span className="font-semibold">Notes:</span> {visitor.notes}</p>
+                  </div>
+                )}
+
+                <div className="mt-3 text-xs text-slate-500">
+                  <p>Captured by: {visitor.capturedBy}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        )}
+      </motion.div>
+    </motion.div>
+
+    <CaptureVisitorModal
+      isOpen={showCaptureModal}
+      onClose={handleCloseModal}
+      eventId={selectedEventId}
+      eventName={selectedEventName}
+    />
+  </>;
+}

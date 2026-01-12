@@ -1,14 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, BellIcon, CheckCircleIcon } from 'lucide-react';
 import { useData } from '../../contexts/DataContext';
 import { useAuth } from '../../contexts/AuthContext';
+
 interface AddAnnouncementModalProps {
   isOpen: boolean;
   onClose: () => void;
   editAnnouncement?: any;
 }
+
 const COLORS = ['from-blue-500 to-cyan-500', 'from-indigo-500 to-purple-500', 'from-emerald-500 to-teal-500', 'from-amber-500 to-orange-500'];
+
 export function AddAnnouncementModal({
   isOpen,
   onClose,
@@ -21,11 +24,31 @@ export function AddAnnouncementModal({
   const {
     user
   } = useAuth();
-  const [title, setTitle] = useState(editAnnouncement?.title || '');
-  const [description, setDescription] = useState(editAnnouncement?.description || '');
-  const [date, setDate] = useState(editAnnouncement?.date || '');
-  const [location, setLocation] = useState(editAnnouncement?.location || '');
-  const [priority, setPriority] = useState<'high' | 'normal'>(editAnnouncement?.priority || 'normal');
+
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [date, setDate] = useState('');
+  const [location, setLocation] = useState('');
+  const [priority, setPriority] = useState<'high' | 'normal'>('normal');
+  const [audience, setAudience] = useState<'public' | 'baptized' | 'youths' | 'committee'>('public');
+
+  useEffect(() => {
+    if (editAnnouncement) {
+      setTitle(editAnnouncement.title);
+      setDescription(editAnnouncement.description);
+      setDate(editAnnouncement.date);
+      setLocation(editAnnouncement.location);
+      setPriority(editAnnouncement.priority);
+      setAudience(editAnnouncement.audience || 'public');
+    } else {
+      setTitle('');
+      setDescription('');
+      setDate('');
+      setLocation('');
+      setPriority('normal');
+      setAudience('public');
+    }
+  }, [editAnnouncement, isOpen]);
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
@@ -35,7 +58,8 @@ export function AddAnnouncementModal({
         description,
         date,
         location,
-        priority
+        priority,
+        audience
       });
     } else {
       const colorIndex = Math.floor(Math.random() * COLORS.length);
@@ -45,6 +69,7 @@ export function AddAnnouncementModal({
         date,
         location,
         priority,
+        audience,
         color: COLORS[colorIndex],
         createdBy: user.email
       });
@@ -54,6 +79,7 @@ export function AddAnnouncementModal({
     setDate('');
     setLocation('');
     setPriority('normal');
+    setAudience('public');
     onClose();
   };
   return <AnimatePresence>
@@ -119,6 +145,17 @@ export function AddAnnouncementModal({
                 <div className="grid grid-cols-2 gap-2">
                   {(['normal', 'high'] as const).map(p => <button key={p} type="button" onClick={() => setPriority(p)} className={`px-4 py-3 rounded-xl font-semibold transition-all capitalize ${priority === p ? 'bg-gradient-to-r from-blue-500 to-cyan-600 text-white shadow-lg' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}>
                       {p}
+                    </button>)}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="block text-sm font-semibold text-slate-700">
+                  Audience Restriction
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  {(['public', 'baptized', 'youths', 'committee'] as const).map(aud => <button key={aud} type="button" onClick={() => setAudience(aud)} className={`px-3 py-2 rounded-xl font-semibold transition-all text-xs capitalize ${audience === aud ? 'bg-gradient-to-r from-blue-500 to-cyan-600 text-white shadow-lg' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}>
+                      {aud}
                     </button>)}
                 </div>
               </div>

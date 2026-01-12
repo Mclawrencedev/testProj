@@ -74,6 +74,20 @@ export interface Announcement {
   priority: 'high' | 'normal';
   color: string;
   createdBy: string;
+  audience?: 'public' | 'baptized' | 'youths' | 'committee';
+}
+
+export interface EventVisitor {
+  id: string;
+  name: string;
+  email?: string;
+  phone?: string;
+  eventId: string;
+  eventName: string;
+  captureTime: string;
+  captureDate: string;
+  capturedBy: string;
+  notes?: string;
 }
 export interface Visitor {
   id: string;
@@ -136,6 +150,8 @@ interface DataContextType {
   deleteAnnouncement: (id: string) => void;
   visitors: Visitor[];
   addVisitor: (visitor: Omit<Visitor, 'id'>) => void;
+  eventVisitors: EventVisitor[];
+  addEventVisitor: (visitor: Omit<EventVisitor, 'id'>) => void;
   missionActivities: MissionActivity[];
   addMissionActivity: (activity: Omit<MissionActivity, 'id' | 'currentAmount' | 'contributions'>) => void;
   contributeToMission: (activityId: string, userId: string, userName: string, amount: number) => void;
@@ -293,7 +309,8 @@ const INITIAL_ANNOUNCEMENTS: Announcement[] = [{
   location: 'Main Sanctuary',
   priority: 'high',
   color: 'from-blue-500 to-cyan-500',
-  createdBy: 'admin@church.com'
+  createdBy: 'admin@church.com',
+  audience: 'public'
 }, {
   id: '2',
   title: 'Youth Group Meeting',
@@ -302,9 +319,33 @@ const INITIAL_ANNOUNCEMENTS: Announcement[] = [{
   location: 'Youth Center',
   priority: 'normal',
   color: 'from-indigo-500 to-purple-500',
-  createdBy: 'admin@church.com'
+  createdBy: 'admin@church.com',
+  audience: 'youths'
 }];
 const INITIAL_VISITORS: Visitor[] = [];
+const INITIAL_EVENT_VISITORS: EventVisitor[] = [{
+  id: '1',
+  name: 'James Banda',
+  email: 'james.banda@email.com',
+  phone: '+260 765 123456',
+  eventId: '1',
+  eventName: 'Sunday Service - Special Guest Speaker',
+  captureTime: '10:15 AM',
+  captureDate: '2024-01-21',
+  capturedBy: 'secretary@church.com',
+  notes: 'Visitor from Lusaka'
+}, {
+  id: '2',
+  name: 'Grace Mulenga',
+  email: 'grace.m@email.com',
+  phone: '+260 976 234567',
+  eventId: '1',
+  eventName: 'Sunday Service - Special Guest Speaker',
+  captureTime: '10:20 AM',
+  captureDate: '2024-01-21',
+  capturedBy: 'secretary@church.com',
+  notes: 'First time attending'
+}];
 const INITIAL_MISSION_ACTIVITIES: MissionActivity[] = [];
 const INITIAL_MEMBER_ACTIVITIES: MemberActivity[] = [];
 export function DataProvider({
@@ -319,6 +360,7 @@ export function DataProvider({
   const [attendanceEvents, setAttendanceEvents] = useState<AttendanceEvent[]>(INITIAL_ATTENDANCE_EVENTS);
   const [announcements, setAnnouncements] = useState<Announcement[]>(INITIAL_ANNOUNCEMENTS);
   const [visitors, setVisitors] = useState<Visitor[]>(INITIAL_VISITORS);
+  const [eventVisitors, setEventVisitors] = useState<EventVisitor[]>(INITIAL_EVENT_VISITORS);
   const [missionActivities, setMissionActivities] = useState<MissionActivity[]>(INITIAL_MISSION_ACTIVITIES);
   const [memberActivities, setMemberActivities] = useState<MemberActivity[]>(INITIAL_MEMBER_ACTIVITIES);
   const addOffering = (offering: Omit<Offering, 'id'>) => {
@@ -483,6 +525,13 @@ export function DataProvider({
     };
     setVisitors(prev => [newVisitor, ...prev]);
   };
+  const addEventVisitor = (visitor: Omit<EventVisitor, 'id'>) => {
+    const newEventVisitor = {
+      ...visitor,
+      id: Date.now().toString()
+    };
+    setEventVisitors(prev => [newEventVisitor, ...prev]);
+  };
   const addMissionActivity = (activity: Omit<MissionActivity, 'id' | 'currentAmount' | 'contributions'>) => {
     const newActivity = {
       ...activity,
@@ -541,6 +590,8 @@ export function DataProvider({
     deleteAnnouncement,
     visitors,
     addVisitor,
+    eventVisitors,
+    addEventVisitor,
     missionActivities,
     addMissionActivity,
     contributeToMission,

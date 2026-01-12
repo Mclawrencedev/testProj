@@ -5,6 +5,8 @@ import { LogOutIcon, ClipboardIcon } from 'lucide-react';
 import { MembersSection } from './MembersSection';
 import { AnnouncementsSection } from './AnnouncementsSection';
 import { AttendanceSection } from './AttendanceSection';
+import { EventVisitorsSection } from './EventVisitorsSection';
+import { CurrencySelector } from './CurrencySelector';
 export function SecretaryDashboard() {
   const {
     user,
@@ -20,6 +22,9 @@ export function SecretaryDashboard() {
   }, {
     id: 'attendance',
     label: 'Attendance'
+  }, {
+    id: 'visitors',
+    label: 'Visitors'
   }];
   return <div className="min-h-screen bg-gradient-to-br from-sky-50 via-blue-50 to-indigo-50">
       <div className="max-w-md mx-auto min-h-screen bg-white shadow-2xl flex flex-col">
@@ -64,6 +69,12 @@ export function SecretaryDashboard() {
           {activeSection === 'members' && <MembersSection />}
           {activeSection === 'announcements' && <AnnouncementsSection />}
           {activeSection === 'attendance' && <AttendanceSection />}
+          {activeSection === 'visitors' && <EventVisitorsSection />}
+        </div>
+
+        {/* Currency Selector */}
+        <div className="bg-white border-t border-slate-200 p-4">
+          <CurrencySelector />
         </div>
       </div>
     </div>;

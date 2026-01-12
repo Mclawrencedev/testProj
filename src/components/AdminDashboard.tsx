@@ -10,6 +10,8 @@ import { ReportsSection } from './ReportsSection';
 import { AttendanceSection } from './AttendanceSection';
 import { InventorySection } from './InventorySection';
 import { OfferingsSection } from './OfferingsSection';
+import { EventVisitorsSection } from './EventVisitorsSection';
+import { CurrencySelector } from './CurrencySelector';
 export function AdminDashboard() {
   const {
     user,
@@ -37,6 +39,9 @@ export function AdminDashboard() {
   }, {
     id: 'projects',
     label: 'Projects'
+  }, {
+    id: 'visitors',
+    label: 'Visitors'
   }, {
     id: 'give',
     label: 'Give'
@@ -93,7 +98,13 @@ export function AdminDashboard() {
           {activeSection === 'inventory' && <InventorySection />}
           {activeSection === 'announcements' && <AnnouncementsSection />}
           {activeSection === 'projects' && <ProjectsSection />}
+          {activeSection === 'visitors' && <EventVisitorsSection />}
           {activeSection === 'give' && <GiveSection />}
+        </div>
+
+        {/* Currency Selector */}
+        <div className="bg-white border-t border-slate-200 p-4">
+          <CurrencySelector />
         </div>
       </div>
     </div>;

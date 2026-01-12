@@ -5,6 +5,7 @@ import { LogOutIcon, DollarSignIcon } from 'lucide-react';
 import { OfferingsSection } from './OfferingsSection';
 import { ReportsSection } from './ReportsSection';
 import { InventorySection } from './InventorySection';
+import { CurrencySelector } from './CurrencySelector';
 export function TreasurerDashboard() {
   const {
     user,
@@ -64,6 +65,11 @@ export function TreasurerDashboard() {
           {activeSection === 'offerings' && <OfferingsSection />}
           {activeSection === 'reports' && <ReportsSection />}
           {activeSection === 'inventory' && <InventorySection />}
+        </div>
+
+        {/* Currency Selector */}
+        <div className="bg-white border-t border-slate-200 p-4">
+          <CurrencySelector />
         </div>
       </div>
     </div>;

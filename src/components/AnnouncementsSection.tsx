@@ -108,6 +108,19 @@ export function AnnouncementsSection() {
                   {announcement.description}
                 </p>
 
+                {/* Audience Badge */}
+                <div className="flex items-center gap-2 mb-4 flex-wrap">
+                  <span className="text-xs font-semibold text-slate-600">For:</span>
+                  <span className={`px-3 py-1 rounded-full text-xs font-bold capitalize ${
+                    announcement.audience === 'public' ? 'bg-green-100 text-green-700' :
+                    announcement.audience === 'baptized' ? 'bg-blue-100 text-blue-700' :
+                    announcement.audience === 'youths' ? 'bg-purple-100 text-purple-700' :
+                    'bg-orange-100 text-orange-700'
+                  }`}>
+                    {announcement.audience || 'Public'}
+                  </span>
+                </div>
+
                 {/* Action Buttons for Admin/Secretary */}
                 {canManageAnnouncements && <div className="flex gap-2 pt-2">
                     <motion.button whileHover={{

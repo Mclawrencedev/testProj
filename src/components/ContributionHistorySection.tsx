@@ -1,8 +1,10 @@
-import React, { Children } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
 import { HistoryIcon, DollarSignIcon, HeartIcon, CalendarIcon } from 'lucide-react';
 import { useData } from '../contexts/DataContext';
 import { useAuth } from '../contexts/AuthContext';
+import { useCurrency } from '../contexts/useCurrencyHook';
+import { type Currency } from '../contexts/CurrencyContextDef';
 export function ContributionHistorySection() {
   const {
     offerings,
@@ -11,12 +13,23 @@ export function ContributionHistorySection() {
   const {
     user
   } = useAuth();
+  const {
+    formatCurrency,
+    convertCurrency,
+    selectedCurrency
+  } = useCurrency();
   if (!user) return null;
   // Filter contributions for current user
   const userOfferings = offerings.filter(o => o.userId === user.email);
   const userDonations = donations.filter(d => d.userId === user.email && !d.isAnonymous);
-  const totalOfferings = userOfferings.reduce((sum, o) => sum + o.amount, 0);
-  const totalDonations = userDonations.reduce((sum, d) => sum + d.amount, 0);
+  
+  // Convert amounts to selected currency
+  const convertAmount = (amount: number, fromCurrency = 'USD') => {
+    return convertCurrency(amount, fromCurrency as Currency, selectedCurrency);
+  };
+  
+  const totalOfferings = userOfferings.reduce((sum, o) => sum + convertAmount(o.amount, o.currency), 0);
+  const totalDonations = userDonations.reduce((sum, d) => sum + convertAmount(d.amount), 0);
   const totalContributions = totalOfferings + totalDonations;
   // Combine and sort by date
   const allContributions = [...userOfferings.map(o => ({
@@ -70,10 +83,10 @@ export function ContributionHistorySection() {
             </span>
           </div>
           <p className="text-5xl font-bold mb-2">
-            ${totalContributions.toLocaleString()}
+            {formatCurrency(totalContributions)}
           </p>
           <p className="text-sm opacity-75">
-            {allContributions.length} contributions
+            {allContributions.length} contributions in {selectedCurrency}
           </p>
         </motion.div>
 
@@ -84,7 +97,7 @@ export function ContributionHistorySection() {
               <span className="text-xs font-bold">Offerings</span>
             </div>
             <p className="text-3xl font-bold text-slate-900">
-              ${totalOfferings.toLocaleString()}
+              {formatCurrency(totalOfferings)}
             </p>
             <p className="text-xs text-slate-600 mt-1">
               {userOfferings.length} offerings
@@ -97,7 +110,7 @@ export function ContributionHistorySection() {
               <span className="text-xs font-bold">Donations</span>
             </div>
             <p className="text-3xl font-bold text-slate-900">
-              ${totalDonations.toLocaleString()}
+              {formatCurrency(totalDonations)}
             </p>
             <p className="text-xs text-slate-600 mt-1">
               {userDonations.length} donations
@@ -125,7 +138,7 @@ export function ContributionHistorySection() {
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex-1">
                     <h4 className="font-bold text-slate-900 text-lg mb-1">
-                      {contribution.type === 'offering' ? (contribution as any).type : (contribution as any).projectName}
+                      {contribution.type === 'offering' ? (contribution as typeof userOfferings[0]).type : (contribution as typeof userDonations[0]).projectName}
                     </h4>
                     <div className="flex items-center gap-2 text-sm text-slate-600">
                       <CalendarIcon className="w-4 h-4" />
@@ -133,7 +146,7 @@ export function ContributionHistorySection() {
                     </div>
                   </div>
                   <p className="text-2xl font-bold text-emerald-600">
-                    ${contribution.amount.toLocaleString()}
+                    {formatCurrency(convertAmount(contribution.amount, (contribution as typeof userOfferings[0]).currency || 'USD'))}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -147,7 +160,7 @@ export function ContributionHistorySection() {
                       </>}
                   </span>
                   {contribution.type === 'offering' && <span className="px-3 py-1.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold">
-                      {(contribution as any).method}
+                      {(contribution as typeof userOfferings[0]).method}
                     </span>}
                 </div>
               </motion.div>)}
