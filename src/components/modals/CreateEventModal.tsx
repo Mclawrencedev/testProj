@@ -20,6 +20,7 @@ export function CreateEventModal({
   } = useAuth();
   const [eventName, setEventName] = useState('');
   const [eventType, setEventType] = useState(EVENT_TYPES[0]);
+  const [otherEventType, setOtherEventType] = useState('');
   const [date, setDate] = useState('');
   const [time, setTime] = useState('');
   const [expected, setExpected] = useState('');
@@ -30,7 +31,7 @@ export function CreateEventModal({
     if (!user) return;
     addAttendanceEvent({
       eventName,
-      eventType,
+      eventType: eventType === 'Other' ? otherEventType || 'Other' : eventType,
       date,
       time,
       expected: parseInt(expected),
@@ -39,11 +40,13 @@ export function CreateEventModal({
       trackingMethod,
       status: 'scheduled',
       createdBy: user.email,
-      attendeeRestriction
+      attendeeRestriction,
+      otherEventType: eventType === 'Other' ? otherEventType : undefined
     });
     // Reset form
     setEventName('');
     setEventType(EVENT_TYPES[0]);
+    setOtherEventType('');
     setDate('');
     setTime('');
     setExpected('');
@@ -96,6 +99,22 @@ export function CreateEventModal({
                     </option>)}
                 </select>
               </div>
+
+              {eventType === 'Other' && (
+                <div className="space-y-2">
+                  <label className="block text-sm font-semibold text-slate-700">
+                    Specify Event Type <span className="text-red-500">*</span>
+                  </label>
+                  <input 
+                    type="text" 
+                    value={otherEventType} 
+                    onChange={e => setOtherEventType(e.target.value)} 
+                    placeholder="e.g., Baptism Service, Wedding, etc." 
+                    className="w-full px-4 py-3 border-2 border-slate-200 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 focus:outline-none font-medium transition-all" 
+                    required 
+                  />
+                </div>
+              )}
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">

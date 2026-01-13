@@ -16,6 +16,7 @@ export interface Donation {
   projectId: string;
   projectName: string;
   amount: number;
+  currency?: string;
   date: string;
   isAnonymous: boolean;
 }
@@ -54,6 +55,7 @@ export interface AttendanceEvent {
   id: string;
   eventName: string;
   eventType: string;
+  otherEventType?: string;
   date: string;
   time: string;
   expected: number;
@@ -152,6 +154,8 @@ interface DataContextType {
   addVisitor: (visitor: Omit<Visitor, 'id'>) => void;
   eventVisitors: EventVisitor[];
   addEventVisitor: (visitor: Omit<EventVisitor, 'id'>) => void;
+  updateEventVisitor: (id: string, visitor: Partial<EventVisitor>) => void;
+  deleteEventVisitor: (id: string) => void;
   missionActivities: MissionActivity[];
   addMissionActivity: (activity: Omit<MissionActivity, 'id' | 'currentAmount' | 'contributions'>) => void;
   contributeToMission: (activityId: string, userId: string, userName: string, amount: number) => void;
@@ -186,6 +190,7 @@ const INITIAL_DONATIONS: Donation[] = [{
   projectId: '1',
   projectName: 'Johnson Family - Thailand',
   amount: 100,
+  currency: 'USD',
   date: '2024-01-10',
   isAnonymous: false
 }];
@@ -532,6 +537,15 @@ export function DataProvider({
     };
     setEventVisitors(prev => [newEventVisitor, ...prev]);
   };
+  const updateEventVisitor = (id: string, updates: Partial<EventVisitor>) => {
+    setEventVisitors(prev => prev.map(v => v.id === id ? {
+      ...v,
+      ...updates
+    } : v));
+  };
+  const deleteEventVisitor = (id: string) => {
+    setEventVisitors(prev => prev.filter(v => v.id !== id));
+  };
   const addMissionActivity = (activity: Omit<MissionActivity, 'id' | 'currentAmount' | 'contributions'>) => {
     const newActivity = {
       ...activity,
@@ -592,6 +606,8 @@ export function DataProvider({
     addVisitor,
     eventVisitors,
     addEventVisitor,
+    updateEventVisitor,
+    deleteEventVisitor,
     missionActivities,
     addMissionActivity,
     contributeToMission,

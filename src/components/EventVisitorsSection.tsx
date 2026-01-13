@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { UsersIcon, UserPlusIcon, MailIcon, PhoneIcon, CalendarIcon, ClockIcon } from 'lucide-react';
+import { UsersIcon, UserPlusIcon, MailIcon, PhoneIcon, CalendarIcon, ClockIcon, EditIcon } from 'lucide-react';
 import { useData } from '../contexts/DataContext';
 import { useAuth } from '../contexts/AuthContext';
+import { EventVisitor } from '../contexts/DataContext';
 import { CaptureVisitorModal } from './modals/CaptureVisitorModal';
+import { EditVisitorModal } from './modals/EditVisitorModal';
 
 export function EventVisitorsSection() {
   const {
@@ -17,6 +19,8 @@ export function EventVisitorsSection() {
   const [showCaptureModal, setShowCaptureModal] = useState(false);
   const [selectedEventId, setSelectedEventId] = useState<string>('');
   const [selectedEventName, setSelectedEventName] = useState<string>('');
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [selectedVisitor, setSelectedVisitor] = useState<EventVisitor | null>(null);
 
   const canCaptureVisitors = user?.role === 'admin' || user?.role === 'secretary';
 
@@ -33,6 +37,16 @@ export function EventVisitorsSection() {
     setShowCaptureModal(false);
     setSelectedEventId('');
     setSelectedEventName('');
+  };
+
+  const handleEditClick = (visitor: EventVisitor) => {
+    setSelectedVisitor(visitor);
+    setShowEditModal(true);
+  };
+
+  const handleCloseEditModal = () => {
+    setShowEditModal(false);
+    setSelectedVisitor(null);
   };
 
   const container = {
@@ -133,9 +147,21 @@ export function EventVisitorsSection() {
                     <h4 className="font-bold text-slate-900 text-lg">{visitor.name}</h4>
                     <p className="text-xs text-slate-500 mt-1">Event: {visitor.eventName}</p>
                   </div>
-                  <div className="text-right text-xs text-slate-500">
-                    <p className="font-medium">{visitor.captureDate}</p>
-                    <p>{visitor.captureTime}</p>
+                  <div className="flex flex-col items-end gap-2">
+                    <div className="text-right text-xs text-slate-500">
+                      <p className="font-medium">{visitor.captureDate}</p>
+                      <p>{visitor.captureTime}</p>
+                    </div>
+                    {canCaptureVisitors && (
+                      <motion.button
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        onClick={() => handleEditClick(visitor)}
+                        className="p-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors"
+                      >
+                        <EditIcon className="w-4 h-4" />
+                      </motion.button>
+                    )}
                   </div>
                 </div>
 
@@ -175,6 +201,12 @@ export function EventVisitorsSection() {
       onClose={handleCloseModal}
       eventId={selectedEventId}
       eventName={selectedEventName}
+    />
+
+    <EditVisitorModal
+      isOpen={showEditModal}
+      onClose={handleCloseEditModal}
+      visitor={selectedVisitor}
     />
   </>;
 }
