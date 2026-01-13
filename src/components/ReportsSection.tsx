@@ -1,10 +1,16 @@
-import React, { useState, Children } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { FileTextIcon, TrendingUpIcon, UsersIcon, DollarSignIcon, CalendarIcon, ArrowUpIcon, EyeIcon } from 'lucide-react';
 import { ViewReportModal } from './modals/ViewReportModal';
+import { useData } from '../contexts/DataContext';
+
 export function ReportsSection() {
+  const { currency } = useData();
   const [showReportModal, setShowReportModal] = useState(false);
   const [selectedReport, setSelectedReport] = useState<'financial' | 'attendance' | 'membership' | null>(null);
+
+  const currencySymbol = currency === 'USD' ? '$' : 'K';
+
   const stats = [{
     label: 'Total Members',
     value: '342',
@@ -14,7 +20,7 @@ export function ReportsSection() {
     bg: 'bg-blue-50'
   }, {
     label: 'Monthly Offerings',
-    value: '$45,230',
+    value: `${currencySymbol}45,230`,
     change: '+8%',
     icon: DollarSignIcon,
     color: 'from-emerald-500 to-teal-500',

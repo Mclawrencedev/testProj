@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../contexts/AuthContext';
 import { useData } from '../contexts/DataContext';
-import { LogOutIcon, UserIcon, DollarSignIcon, HeartIcon, CheckCircleIcon, CreditCardIcon, SmartphoneIcon, GlobeIcon } from 'lucide-react';
+import { LogOutIcon, UserIcon, DollarSignIcon, HeartIcon, CheckCircleIcon } from 'lucide-react';
 import { ProjectsSection } from './ProjectsSection';
+import { PaymentPromptModal } from './modals/PaymentPromptModal';
 
 export function GuestDashboard() {
   const {
@@ -148,49 +149,14 @@ export function GuestDashboard() {
         </motion.div>}
       </AnimatePresence>
 
-      {/* Payment Prompt Modal */}
-      <AnimatePresence>
-        {isPaymentPromptOpen && (
-          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-6" onClick={() => setIsPaymentPromptOpen(false)}>
-            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} onClick={e => e.stopPropagation()} className="bg-white rounded-3xl p-8 max-w-sm w-full space-y-6">
-              <div className="text-center">
-                <h3 className="text-2xl font-bold text-slate-900 mb-2">Select Payment Method</h3>
-                <p className="text-slate-600">How would you like to pay?</p>
-              </div>
 
-              <div className="grid grid-cols-1 gap-3">
-                <button onClick={() => completePayment('Card')} className="p-4 border-2 border-slate-200 rounded-2xl flex items-center gap-4 hover:border-blue-500 hover:bg-blue-50 transition-all group">
-                  <div className="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center text-blue-600 group-hover:bg-blue-500 group-hover:text-white transition-colors">
-                    <CreditCardIcon className="w-5 h-5" />
-                  </div>
-                  <span className="font-bold text-slate-700">Bank Card</span>
-                </button>
+      <PaymentPromptModal
+        isOpen={isPaymentPromptOpen}
+        onClose={() => setIsPaymentPromptOpen(false)}
+        onComplete={completePayment}
+        amount={amount}
+      />
 
-                <button onClick={() => completePayment('Mobile Money')} className="p-4 border-2 border-slate-200 rounded-2xl flex items-center gap-4 hover:border-amber-500 hover:bg-amber-50 transition-all group">
-                  <div className="w-10 h-10 bg-amber-100 rounded-xl flex items-center justify-center text-amber-600 group-hover:bg-amber-500 group-hover:text-white transition-colors">
-                    <SmartphoneIcon className="w-5 h-5" />
-                  </div>
-                  <div className="text-left">
-                    <span className="block font-bold text-slate-700">Mobile Money</span>
-                    <span className="text-xs text-slate-500">Airtel / MTN</span>
-                  </div>
-                </button>
-
-                <button onClick={() => completePayment('PayPal')} className="p-4 border-2 border-slate-200 rounded-2xl flex items-center gap-4 hover:border-indigo-500 hover:bg-indigo-50 transition-all group">
-                  <div className="w-10 h-10 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-600 group-hover:bg-indigo-500 group-hover:text-white transition-colors">
-                    <GlobeIcon className="w-5 h-5" />
-                  </div>
-                  <span className="font-bold text-slate-700">PayPal</span>
-                </button>
-              </div>
-
-              <button onClick={() => setIsPaymentPromptOpen(false)} className="w-full py-3 text-slate-500 font-semibold hover:text-slate-700">
-                Cancel
-              </button>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
 
       <div className="flex-1 overflow-auto">
         <div className="p-6 space-y-6">

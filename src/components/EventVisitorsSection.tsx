@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { UsersIcon, UserPlusIcon, MailIcon, PhoneIcon, CalendarIcon, ClockIcon, EditIcon, UserCheckIcon } from 'lucide-react';
 import { useData } from '../contexts/DataContext';
