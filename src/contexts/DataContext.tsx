@@ -125,12 +125,28 @@ export interface MemberActivity {
   date: string;
   notes?: string;
 }
+export interface Project {
+  id: string;
+  name: string;
+  location: string;
+  focus: string;
+  image: string;
+  supporters: number;
+  raised: number;
+  goal: number;
+  gradient: string;
+}
+
 interface DataContextType {
   offerings: Offering[];
   addOffering: (offering: Omit<Offering, 'id'>) => void;
   addBulkOfferings: (offerings: Omit<Offering, 'id'>[]) => void;
   donations: Donation[];
   addDonation: (donation: Omit<Donation, 'id'>) => void;
+  projects: Project[];
+  addProject: (project: Omit<Project, 'id' | 'raised' | 'supporters'>) => void;
+  updateProject: (id: string, updates: Partial<Project>) => void;
+  deleteProject: (id: string) => void;
   members: Member[];
   addMember: (member: Omit<Member, 'id'>) => void;
   updateMember: (id: string, member: Partial<Member>) => void;
@@ -330,6 +346,37 @@ const INITIAL_ANNOUNCEMENTS: Announcement[] = [{
   createdBy: 'admin@church.com',
   audience: 'youths'
 }];
+const INITIAL_PROJECTS: Project[] = [{
+  id: '1',
+  name: 'Johnson Family - Thailand',
+  location: 'Bangkok, Thailand',
+  focus: 'Church Planting & Education',
+  image: 'https://images.unsplash.com/photo-1528181304800-259b08848526?w=400&h=300&fit=crop',
+  supporters: 45,
+  raised: 12500,
+  goal: 20000,
+  gradient: 'from-blue-600 to-cyan-600'
+}, {
+  id: '2',
+  name: 'Martinez Family - Peru',
+  location: 'Lima, Peru',
+  focus: 'Medical Missions',
+  image: 'https://images.unsplash.com/photo-1531572753322-ad063cecc140?w=400&h=300&fit=crop',
+  supporters: 38,
+  raised: 8300,
+  goal: 15000,
+  gradient: 'from-indigo-600 to-purple-600'
+}, {
+  id: '3',
+  name: 'Local Food Bank Partnership',
+  location: 'Our Community',
+  focus: 'Hunger Relief',
+  image: 'https://images.unsplash.com/photo-1593113598332-cd288d649433?w=400&h=300&fit=crop',
+  supporters: 62,
+  raised: 15200,
+  goal: 18000,
+  gradient: 'from-emerald-600 to-teal-600'
+}];
 const INITIAL_VISITORS: Visitor[] = [];
 const INITIAL_EVENT_VISITORS: EventVisitor[] = [{
   id: '1',
@@ -363,6 +410,7 @@ export function DataProvider({
 }) {
   const [offerings, setOfferings] = useState<Offering[]>(INITIAL_OFFERINGS);
   const [donations, setDonations] = useState<Donation[]>(INITIAL_DONATIONS);
+  const [projects, setProjects] = useState<Project[]>(INITIAL_PROJECTS);
   const [members, setMembers] = useState<Member[]>(INITIAL_MEMBERS);
   const [inventory, setInventory] = useState<InventoryItem[]>(INITIAL_INVENTORY);
   const [attendanceEvents, setAttendanceEvents] = useState<AttendanceEvent[]>(INITIAL_ATTENDANCE_EVENTS);
@@ -392,6 +440,35 @@ export function DataProvider({
       id: Date.now().toString()
     };
     setDonations(prev => [newDonation, ...prev]);
+    // Also update project raised/supporters if needed
+    setProjects(prev => prev.map(p => {
+      if (p.id === donation.projectId) {
+        return {
+          ...p,
+          raised: p.raised + donation.amount,
+          supporters: p.supporters + 1
+        };
+      }
+      return p;
+    }));
+  };
+  const addProject = (project: Omit<Project, 'id' | 'raised' | 'supporters'>) => {
+    const newProject = {
+      ...project,
+      id: Date.now().toString(),
+      raised: 0,
+      supporters: 0
+    };
+    setProjects(prev => [newProject, ...prev]);
+  };
+  const updateProject = (id: string, updates: Partial<Project>) => {
+    setProjects(prev => prev.map(p => p.id === id ? {
+      ...p,
+      ...updates
+    } : p));
+  };
+  const deleteProject = (id: string) => {
+    setProjects(prev => prev.filter(p => p.id !== id));
   };
   const addMember = (member: Omit<Member, 'id'>) => {
     const newMember = {
@@ -589,6 +666,10 @@ export function DataProvider({
     addBulkOfferings,
     donations,
     addDonation,
+    projects,
+    addProject,
+    updateProject,
+    deleteProject,
     members,
     addMember,
     updateMember,

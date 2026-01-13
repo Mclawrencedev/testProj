@@ -69,8 +69,10 @@ export function OfferingsSection() {
   // Bulk cash offering state
   const [bulkCashOfferings, setBulkCashOfferings] = useState<Array<{ memberId: string, typeId: string, amount: string }>>([]);
 
+  const canSeeAll = user?.role === 'admin' || user?.role === 'treasurer' || user?.role === 'secretary';
+
   // Filter offerings
-  const userOfferings = isTreasurer
+  const userOfferings = canSeeAll
     ? offerings
     : offerings.filter(o => o.userId === user?.email);
 
