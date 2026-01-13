@@ -126,17 +126,17 @@ export function EventVisitorsSection() {
   */
 
   return <>
-    <motion.div variants={container} initial="hidden" animate="show" className="p-6 space-y-6">
+    <motion.div variants={container} initial="hidden" animate="show" className="p-6 space-y-6 overflow-x-hidden">
       <motion.div variants={item} className="flex items-center justify-between mb-2">
-        <div className="flex items-center gap-4">
-          <div className="w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-500/30">
+        <div className="flex items-center gap-4 min-w-0">
+          <div className="w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-500/30 flex-shrink-0">
             <UsersIcon className="w-7 h-7 text-white" />
           </div>
-          <div>
-            <h2 className="text-2xl font-bold text-slate-900">
+          <div className="min-w-0">
+            <h2 className="text-2xl font-bold text-slate-900 truncate">
               Event Visitors
             </h2>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-slate-600 truncate">
               Track and manage public event visitors
             </p>
           </div>
@@ -155,15 +155,15 @@ export function EventVisitorsSection() {
                 onClick={() => handleCaptureClick(event.id, event.eventName)}
                 className="text-left bg-white border-2 border-emerald-200 rounded-2xl p-4 hover:shadow-lg transition-all"
               >
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <h4 className="font-bold text-slate-900">{event.eventName}</h4>
-                    <div className="flex items-center gap-4 mt-2 text-sm text-slate-600">
-                      <span className="flex items-center gap-1">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex-1 min-w-0">
+                    <h4 className="font-bold text-slate-900 truncate">{event.eventName}</h4>
+                    <div className="flex flex-wrap items-center gap-3 mt-2 text-sm text-slate-600">
+                      <span className="flex items-center gap-1 whitespace-nowrap">
                         <CalendarIcon className="w-4 h-4" />
                         {event.date}
                       </span>
-                      <span className="flex items-center gap-1">
+                      <span className="flex items-center gap-1 whitespace-nowrap">
                         <ClockIcon className="w-4 h-4" />
                         {event.time}
                       </span>
@@ -172,7 +172,7 @@ export function EventVisitorsSection() {
                   <motion.button
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
-                    className="bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-3 rounded-2xl shadow-lg"
+                    className="bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-3 rounded-2xl shadow-lg flex-shrink-0"
                   >
                     <UserPlusIcon className="w-5 h-5" />
                   </motion.button>
@@ -205,21 +205,21 @@ export function EventVisitorsSection() {
                   transition={{ delay: index * 0.05 }}
                   className="bg-white border-2 border-slate-200 rounded-2xl p-5 hover:shadow-lg transition-all"
                 >
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <h4 className="font-bold text-slate-900 text-lg">{visitor.name}</h4>
+                  <div className="flex items-start justify-between mb-3 gap-4">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h4 className="font-bold text-slate-900 text-lg truncate">{visitor.name}</h4>
                         {isMember && (
-                          <span className="px-3 py-1 bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-xs font-bold rounded-full flex items-center gap-1">
+                          <span className="px-3 py-1 bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-xs font-bold rounded-full flex items-center gap-1 flex-shrink-0">
                             <UserCheckIcon className="w-3 h-3" />
                             Member
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-slate-500 mt-1">Event: {visitor.eventName}</p>
+                      <p className="text-xs text-slate-500 mt-1 truncate">Event: {visitor.eventName}</p>
                     </div>
-                    <div className="flex flex-col items-end gap-2">
-                      <div className="text-right text-xs text-slate-500">
+                    <div className="flex flex-col items-end gap-2 flex-shrink-0">
+                      <div className="text-right text-xs text-slate-500 whitespace-nowrap">
                         <p className="font-medium">{visitor.captureDate}</p>
                         <p>{visitor.captureTime}</p>
                       </div>
@@ -252,25 +252,25 @@ export function EventVisitorsSection() {
                   <div className="space-y-2">
                     {visitor.email && (
                       <div className="flex items-center gap-2 text-sm text-slate-600">
-                        <MailIcon className="w-4 h-4" />
-                        <span>{visitor.email}</span>
+                        <MailIcon className="w-4 h-4 flex-shrink-0" />
+                        <span className="truncate">{visitor.email}</span>
                       </div>
                     )}
                     {visitor.phone && (
                       <div className="flex items-center gap-2 text-sm text-slate-600">
-                        <PhoneIcon className="w-4 h-4" />
-                        <span>{visitor.phone}</span>
+                        <PhoneIcon className="w-4 h-4 flex-shrink-0" />
+                        <span className="truncate">{visitor.phone}</span>
                       </div>
                     )}
                   </div>
 
                   {visitor.notes && (
                     <div className="mt-3 pt-3 border-t border-slate-200">
-                      <p className="text-sm text-slate-600"><span className="font-semibold">Notes:</span> {visitor.notes}</p>
+                      <p className="text-sm text-slate-600 line-clamp-2"><span className="font-semibold">Notes:</span> {visitor.notes}</p>
                     </div>
                   )}
 
-                  <div className="mt-3 text-xs text-slate-500">
+                  <div className="mt-3 text-xs text-slate-500 truncate">
                     <p>Captured by: {visitor.capturedBy}</p>
                   </div>
                 </motion.div>

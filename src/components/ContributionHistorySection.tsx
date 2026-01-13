@@ -6,7 +6,8 @@ export function ContributionHistorySection() {
   const {
     offerings,
     donations,
-    currency
+    currency,
+    formatAmount
   } = useData();
   const {
     user
@@ -28,10 +29,7 @@ export function ContributionHistorySection() {
     type: 'donation' as const
   }))].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
-  // Helper for currency formatting
-  const formatAmount = (amount: number) => {
-    return `${currency === 'USD' ? '$' : 'K'}${amount.toLocaleString()}`;
-  };
+
 
   const container = {
     hidden: {
@@ -71,7 +69,7 @@ export function ContributionHistorySection() {
     <div className="grid grid-cols-1 gap-4">
       <motion.div variants={item} className="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-3xl p-6 text-white shadow-xl">
         <div className="flex items-center gap-2 mb-3">
-          <DollarSignIcon className="w-6 h-6" />
+          {currency === 'ZMW' ? <span className="text-xl font-bold text-white font-sans mr-1">K</span> : <DollarSignIcon className="w-6 h-6" />}
           <span className="text-sm font-bold opacity-90">
             Total Contributions
           </span>
@@ -87,7 +85,7 @@ export function ContributionHistorySection() {
       <div className="grid grid-cols-2 gap-4">
         <motion.div variants={item} className="bg-white border-2 border-emerald-200 rounded-2xl p-5">
           <div className="flex items-center gap-2 text-emerald-600 mb-2">
-            <DollarSignIcon className="w-5 h-5" />
+            {currency === 'ZMW' ? <span className="text-sm font-bold font-sans">K</span> : <DollarSignIcon className="w-5 h-5" />}
             <span className="text-xs font-bold">Offerings</span>
           </div>
           <p className="text-3xl font-bold text-slate-900">

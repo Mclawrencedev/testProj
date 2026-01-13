@@ -1,4 +1,5 @@
-import { useState, createContext, useContext, ReactNode } from 'react';
+import { useState, createContext, useContext, ReactNode, useEffect } from 'react';
+import { useAuth } from './AuthContext';
 export interface Offering {
   id: string;
   userId: string;
@@ -180,6 +181,8 @@ interface DataContextType {
   addMemberActivity: (activity: Omit<MemberActivity, 'id'>) => void;
   currency: 'USD' | 'ZMW';
   setCurrency: (currency: 'USD' | 'ZMW') => void;
+  currencySymbol: string;
+  formatAmount: (amount: number) => string;
 }
 const DataContext = createContext<DataContextType | undefined>(undefined);
 // Mock initial data
@@ -408,6 +411,7 @@ export function DataProvider({
 }: {
   children: ReactNode;
 }) {
+  const { user } = useAuth();
   const [offerings, setOfferings] = useState<Offering[]>(INITIAL_OFFERINGS);
   const [donations, setDonations] = useState<Donation[]>(INITIAL_DONATIONS);
   const [projects, setProjects] = useState<Project[]>(INITIAL_PROJECTS);
@@ -419,7 +423,35 @@ export function DataProvider({
   const [eventVisitors, setEventVisitors] = useState<EventVisitor[]>(INITIAL_EVENT_VISITORS);
   const [missionActivities, setMissionActivities] = useState<MissionActivity[]>(INITIAL_MISSION_ACTIVITIES);
   const [memberActivities, setMemberActivities] = useState<MemberActivity[]>(INITIAL_MEMBER_ACTIVITIES);
-  const [currency, setCurrency] = useState<'USD' | 'ZMW'>('USD');
+
+  // Per-user currency state
+  const [currency, setCurrencyState] = useState<'USD' | 'ZMW'>('USD');
+
+  // Load user-specific currency preference
+  useEffect(() => {
+    const userId = user?.email || 'guest';
+    const savedCurrency = localStorage.getItem(`currency_${userId}`);
+    if (savedCurrency === 'USD' || savedCurrency === 'ZMW') {
+      setCurrencyState(savedCurrency);
+    } else {
+      setCurrencyState('USD');
+    }
+  }, [user]);
+
+  const setCurrency = (newCurrency: 'USD' | 'ZMW') => {
+    const userId = user?.email || 'guest';
+    localStorage.setItem(`currency_${userId}`, newCurrency);
+    setCurrencyState(newCurrency);
+  };
+
+  const currencySymbol = currency === 'USD' ? '$' : 'K';
+
+  const formatAmount = (amount: number) => {
+    return `${currencySymbol}${amount.toLocaleString(undefined, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    })}`;
+  };
   const addOffering = (offering: Omit<Offering, 'id'>) => {
     const newOffering = {
       ...offering,
@@ -699,7 +731,9 @@ export function DataProvider({
     memberActivities,
     addMemberActivity,
     currency,
-    setCurrency
+    setCurrency,
+    currencySymbol,
+    formatAmount
   }}>
     {children}
   </DataContext.Provider>;

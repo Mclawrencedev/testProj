@@ -2,22 +2,29 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../contexts/AuthContext';
 import { useData } from '../contexts/DataContext';
-import { LogOutIcon, UserIcon, DollarSignIcon, HeartIcon, CheckCircleIcon } from 'lucide-react';
+import { LogOutIcon, UserIcon, HeartIcon, CheckCircleIcon, DollarSignIcon } from 'lucide-react';
 import { ProjectsSection } from './ProjectsSection';
+import { CurrencySelector } from './CurrencySelector';
 import { PaymentPromptModal } from './modals/PaymentPromptModal';
 
 export function GuestDashboard() {
   const {
-    user,
     logout
   } = useAuth();
-  const { addOffering, currency } = useData();
+  const { currency, formatAmount } = useData();
 
   const [showDonationForm, setShowDonationForm] = useState(false);
   const [donorName, setDonorName] = useState('');
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [amount, setAmount] = useState('');
   const [isPaymentPromptOpen, setIsPaymentPromptOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<'support'>('support');
+
+  const sections = [{
+    id: 'support',
+    label: 'Support Missions',
+    icon: HeartIcon
+  }];
 
   const handleDonateClean = () => {
     setShowDonationForm(false);
@@ -33,21 +40,12 @@ export function GuestDashboard() {
   };
 
   const completePayment = (method: string) => {
-    addOffering({
-      userId: user?.email || 'guest',
-      userName: isAnonymous ? 'Anonymous' : (donorName || user?.name || 'Guest'),
-      type: 'Mission Support',
-      amount: parseFloat(amount),
-      date: new Date().toISOString().split('T')[0],
-      method: method,
-      currency
-    });
-
+    // In guest mode, we don't save offerings, or we can just show a success message
     setIsPaymentPromptOpen(false);
     setDonorName('');
     setAmount('');
     setIsAnonymous(false);
-    alert(`Donation submitted successfully via ${method}! Thank you for your support.`);
+    alert(`Donation of ${formatAmount(parseFloat(amount))} submitted successfully via ${method}! Thank you for your support.`);
   };
 
   return <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50">
@@ -80,6 +78,19 @@ export function GuestDashboard() {
           <span className="text-xs font-bold">Guest Donor</span>
         </div>
       </motion.header>
+
+      {/* Section Tabs */}
+      <div className="bg-white/80 backdrop-blur-sm border-b border-amber-100 px-4 py-3 overflow-x-auto">
+        <div className="flex gap-2">
+          {sections.map(section => {
+            const Icon = section.icon;
+            return <button key={section.id} onClick={() => (setActiveSection as any)(section.id)} className={`flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-xl whitespace-nowrap text-sm font-semibold transition-all ${activeSection === section.id ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-lg' : 'text-slate-600 hover:bg-amber-50'}`}>
+              <Icon className="w-4 h-4" />
+              {section.label}
+            </button>;
+          })}
+        </div>
+      </div>
 
       {/* Donation Form Modal */}
       <AnimatePresence>
@@ -159,7 +170,7 @@ export function GuestDashboard() {
 
 
       <div className="flex-1 overflow-auto">
-        <div className="p-6 space-y-6">
+        {activeSection === 'support' && <div className="p-6 space-y-6">
           {/* Welcome Message */}
           <motion.div initial={{
             opacity: 0,
@@ -172,7 +183,7 @@ export function GuestDashboard() {
             <h2 className="text-xl font-bold text-slate-900 mb-2">
               Welcome, Guest!
             </h2>
-            <p className="text-slate-600">
+            <p className="text-slate-600 text-sm">
               Thank you for your interest in supporting our mission projects.
               Your generosity makes a difference.
             </p>
@@ -185,11 +196,16 @@ export function GuestDashboard() {
             scale: 0.98
           }} onClick={() => setShowDonationForm(true)} className="w-full bg-gradient-to-r from-amber-500 to-orange-600 text-white py-5 rounded-2xl font-bold shadow-xl shadow-amber-500/30 hover:shadow-2xl transition-all flex items-center justify-center gap-3 text-lg">
             <HeartIcon className="w-6 h-6" fill="white" />
-            Make a Donation
+            Direct Mission Donation
           </motion.button>
-        </div>
 
-        <ProjectsSection isGuestMode={true} />
+          <ProjectsSection isGuestMode={true} />
+        </div>}
+      </div>
+
+      {/* Currency Selector */}
+      <div className="bg-white border-t border-slate-200 p-4">
+        <CurrencySelector />
       </div>
     </div>
   </div>;

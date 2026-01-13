@@ -6,6 +6,8 @@ import { PastorDashboard } from './PastorDashboard';
 import { SecretaryDashboard } from './SecretaryDashboard';
 import { MemberDashboard } from './MemberDashboard';
 import { GuestDashboard } from './GuestDashboard';
+import { InventoryDashboard } from './InventoryDashboard';
+import { AttendanceTakerDashboard } from './AttendanceTakerDashboard';
 export function RoleBasedDashboard() {
   const {
     user
@@ -24,6 +26,10 @@ export function RoleBasedDashboard() {
       return <MemberDashboard />;
     case 'guest':
       return <GuestDashboard />;
+    case 'inventory_manager':
+      return <InventoryDashboard />;
+    case 'attendance_taker':
+      return <AttendanceTakerDashboard />;
     default:
       return null;
   }

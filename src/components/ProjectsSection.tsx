@@ -14,7 +14,7 @@ interface ProjectsSectionProps {
 export function ProjectsSection({
   isGuestMode = false
 }: ProjectsSectionProps) {
-  const { currency, projects, addProject, updateProject, deleteProject } = useData();
+  const { projects, addProject, updateProject, deleteProject, formatAmount } = useData();
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
 
@@ -197,10 +197,10 @@ export function ProjectsSection({
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
                     <span className="font-black text-slate-800">
-                      {currency === 'USD' ? '$' : 'K'}{project.raised.toLocaleString()}
+                      {formatAmount(project.raised)}
                     </span>
                     <span className="text-slate-500 font-bold">
-                      of {currency === 'USD' ? '$' : 'K'}{project.goal.toLocaleString()}
+                      of {formatAmount(project.goal)}
                     </span>
                   </div>
                   <div className="w-full bg-slate-100 rounded-full h-3 overflow-hidden border border-slate-200">

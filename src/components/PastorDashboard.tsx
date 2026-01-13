@@ -6,6 +6,7 @@ import { MembersSection } from './MembersSection';
 import { AnnouncementsSection } from './AnnouncementsSection';
 import { ProjectsSection } from './ProjectsSection';
 import { AttendanceSection } from './AttendanceSection';
+import { OfferingsSection } from './OfferingsSection';
 import { CurrencySelector } from './CurrencySelector';
 
 export function PastorDashboard() {
@@ -26,6 +27,9 @@ export function PastorDashboard() {
   }, {
     id: 'attendance',
     label: 'Attendance'
+  }, {
+    id: 'offerings',
+    label: 'Offerings'
   }];
   return <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50">
     <div className="max-w-md mx-auto min-h-screen bg-white shadow-2xl flex flex-col">
@@ -58,7 +62,7 @@ export function PastorDashboard() {
         </div>
       </motion.header>
 
-      <div className="bg-white/80 backdrop-blur-sm border-b border-indigo-100 px-4 py-3">
+      <div className="bg-white/80 backdrop-blur-sm border-b border-indigo-100 px-4 py-3 overflow-x-auto">
         <div className="flex gap-2">
           {sections.map(section => <button key={section.id} onClick={() => setActiveSection(section.id)} className={`flex-1 px-3 py-2 rounded-xl text-sm font-semibold transition-all ${activeSection === section.id ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg' : 'text-slate-600 hover:bg-indigo-50'}`}>
             {section.label}
@@ -71,6 +75,7 @@ export function PastorDashboard() {
         {activeSection === 'announcements' && <AnnouncementsSection />}
         {activeSection === 'projects' && <ProjectsSection />}
         {activeSection === 'attendance' && <AttendanceSection />}
+        {activeSection === 'offerings' && <OfferingsSection />}
       </div>
 
       {/* Currency Selector */}

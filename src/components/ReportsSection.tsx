@@ -9,12 +9,11 @@ export function ReportsSection() {
     currency,
     offerings,
     members,
-    attendanceEvents
+    attendanceEvents,
+    formatAmount
   } = useData();
   const [showReportModal, setShowReportModal] = useState(false);
   const [selectedReport, setSelectedReport] = useState<'financial' | 'attendance' | 'membership' | null>(null);
-
-  const currencySymbol = currency === 'USD' ? '$' : 'K';
 
   // Calculate dynamic stats
   const totalMonthlyOfferings = offerings.reduce((sum, o) => sum + o.amount, 0);
@@ -30,7 +29,7 @@ export function ReportsSection() {
     bg: 'bg-blue-50'
   }, {
     label: 'Monthly Offerings',
-    value: `${currencySymbol}${totalMonthlyOfferings.toLocaleString()}`,
+    value: formatAmount(totalMonthlyOfferings),
     change: '+8%',
     icon: DollarSignIcon,
     color: 'from-emerald-500 to-teal-500',
@@ -127,7 +126,11 @@ export function ReportsSection() {
                 </div>
               </div>
               <div className={`w-16 h-16 bg-gradient-to-br ${stat.color} rounded-2xl flex items-center justify-center shadow-lg`}>
-                <Icon className="w-8 h-8 text-white" />
+                {stat.label === 'Monthly Offerings' && currency === 'ZMW' ? (
+                  <span className="text-3xl font-bold text-white font-sans">K</span>
+                ) : (
+                  <Icon className="w-8 h-8 text-white" />
+                )}
               </div>
             </div>
           </motion.div>;

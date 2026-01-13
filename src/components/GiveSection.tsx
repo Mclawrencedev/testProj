@@ -1,6 +1,6 @@
-import React, { useState, Children } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { DollarSignIcon, HeartIcon, CheckCircleIcon, SparklesIcon, PlusIcon, MinusIcon } from 'lucide-react';
+import { DollarSignIcon, HeartIcon, CheckCircleIcon, SparklesIcon } from 'lucide-react';
 import { useData } from '../contexts/DataContext';
 import { useAuth } from '../contexts/AuthContext';
 const OFFERING_TYPES = [{
@@ -39,7 +39,9 @@ const OFFERING_TYPES = [{
 export function GiveSection() {
   const {
     addOffering,
-    currency
+    currency,
+    currencySymbol,
+    formatAmount
   } = useData();
 
   const {
@@ -140,7 +142,7 @@ export function GiveSection() {
           }} className={`relative p-4 rounded-2xl border-2 transition-all ${offerings[type.id] && parseFloat(offerings[type.id]) > 0 ? 'border-amber-500 bg-gradient-to-br from-amber-50 to-orange-50 shadow-lg shadow-amber-500/20' : 'border-slate-200 bg-white hover:border-amber-300'}`}>
             <div className="flex items-center gap-3">
               <div className={`w-12 h-12 bg-gradient-to-br ${type.color} rounded-xl flex items-center justify-center shadow-lg flex-shrink-0`}>
-                <DollarSignIcon className="w-6 h-6 text-white" />
+                {currency === 'ZMW' ? <span className="text-xl font-bold text-white font-sans">K</span> : <DollarSignIcon className="w-6 h-6 text-white" />}
               </div>
               <div className="flex-1">
                 <h3 className="font-bold text-slate-900 text-sm mb-1">
@@ -148,7 +150,7 @@ export function GiveSection() {
                 </h3>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold">
-                    {currency === 'USD' ? '$' : 'K'}
+                    {currencySymbol}
                   </span>
                   <input type="number" step="0.01" value={offerings[type.id]} onChange={e => handleAmountChange(type.id, e.target.value)} placeholder="0.00" className="w-full pl-8 pr-3 py-2 border-2 border-slate-200 rounded-xl focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:outline-none text-lg font-semibold transition-all" />
                 </div>
@@ -170,7 +172,7 @@ export function GiveSection() {
           Total Amount
         </p>
         <p className="text-4xl font-bold text-amber-600">
-          {currency === 'USD' ? '$' : 'K'}{totalAmount.toFixed(2)}
+          {formatAmount(totalAmount)}
         </p>
       </motion.div>}
 
@@ -193,7 +195,7 @@ export function GiveSection() {
         scale: totalAmount > 0 ? 0.98 : 1
       }} className="w-full bg-gradient-to-r from-amber-500 to-orange-600 text-white py-5 rounded-2xl font-bold shadow-xl shadow-amber-500/30 hover:shadow-2xl hover:shadow-amber-500/40 transition-all flex items-center justify-center gap-3 text-lg disabled:opacity-50 disabled:cursor-not-allowed">
         <SparklesIcon className="w-5 h-5" />
-        Submit {totalAmount > 0 ? `${currency === 'USD' ? '$' : 'K'}${totalAmount.toFixed(2)}` : 'Offerings'}
+        Submit {totalAmount > 0 ? formatAmount(totalAmount) : 'Offerings'}
       </motion.button>
 
       <motion.p variants={item} className="text-xs text-center text-slate-500 flex items-center justify-center gap-2">

@@ -44,14 +44,15 @@ export function OfferingsSection() {
     offerings,
     addOffering,
     currency,
-    members
+    members,
+    currencySymbol,
+    formatAmount
   } = useData();
   const {
     user
   } = useAuth();
 
   const isTreasurer = user?.role === 'admin' || user?.role === 'treasurer';
-  const currencySymbol = currency === 'USD' ? '$' : 'K';
 
   // All non-guest users start on 'give' view
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
@@ -321,7 +322,7 @@ export function OfferingsSection() {
                   </span>
                 </div>
                 <p className="text-5xl font-bold mb-3">
-                  {currencySymbol}{totalToday.toLocaleString()}
+                  {formatAmount(totalToday)}
                 </p>
                 <div className="flex items-center gap-2">
                   <TrendingUpIcon className="w-4 h-4" />
@@ -367,7 +368,7 @@ export function OfferingsSection() {
                     </div>}
                   </div>
                   <p className="text-3xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">
-                    {currencySymbol}{offering.amount.toLocaleString()}
+                    {formatAmount(offering.amount)}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
