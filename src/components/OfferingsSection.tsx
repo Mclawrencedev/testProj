@@ -1,6 +1,6 @@
-import React, { useState, Children } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { DollarSignIcon, CalendarIcon, TrendingUpIcon, PlusIcon, SparklesIcon, EyeIcon, UserIcon } from 'lucide-react';
+import { DollarSignIcon, CalendarIcon, TrendingUpIcon, PlusIcon, SparklesIcon, UserIcon } from 'lucide-react';
 import { useData } from '../contexts/DataContext';
 import { useAuth } from '../contexts/AuthContext';
 import { AddOfferingModal } from './modals/AddOfferingModal';

@@ -1,14 +1,27 @@
-import React, { useState, Children } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { FolderIcon, HeartIcon, UsersIcon, ArrowRightIcon, TrendingUpIcon } from 'lucide-react';
+import { FolderIcon, HeartIcon, UsersIcon, ArrowRightIcon } from 'lucide-react';
 import { DonateToProjectModal } from './modals/DonateToProjectModal';
+
+interface Project {
+  id: string;
+  name: string;
+  location: string;
+  focus: string;
+  image: string;
+  supporters: number;
+  raised: number;
+  goal: number;
+  gradient: string;
+}
+
 interface ProjectsSectionProps {
   isGuestMode?: boolean;
 }
 export function ProjectsSection({
   isGuestMode = false
 }: ProjectsSectionProps) {
-  const [selectedProject, setSelectedProject] = useState<any>(null);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [showDonateModal, setShowDonateModal] = useState(false);
   const projects = [{
     id: '1',
@@ -41,7 +54,7 @@ export function ProjectsSection({
     goal: 18000,
     gradient: 'from-emerald-600 to-teal-600'
   }];
-  const handleDonate = (project: any) => {
+  const handleDonate = (project: Project) => {
     setSelectedProject(project);
     setShowDonateModal(true);
   };
