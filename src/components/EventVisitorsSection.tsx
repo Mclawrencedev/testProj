@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { UsersIcon, UserPlusIcon, MailIcon, PhoneIcon, CalendarIcon, ClockIcon, EditIcon } from 'lucide-react';
+import { UsersIcon, UserPlusIcon, MailIcon, PhoneIcon, CalendarIcon, ClockIcon, EditIcon, UserCheckIcon } from 'lucide-react';
 import { useData } from '../contexts/DataContext';
 import { useAuth } from '../contexts/AuthContext';
 import { EventVisitor } from '../contexts/DataContext';
 import { CaptureVisitorModal } from './modals/CaptureVisitorModal';
 import { EditVisitorModal } from './modals/EditVisitorModal';
+
+import { AddMemberModal } from './modals/AddMemberModal';
 
 export function EventVisitorsSection() {
   const {
@@ -21,6 +23,10 @@ export function EventVisitorsSection() {
   const [selectedEventName, setSelectedEventName] = useState<string>('');
   const [showEditModal, setShowEditModal] = useState(false);
   const [selectedVisitor, setSelectedVisitor] = useState<EventVisitor | null>(null);
+
+  // State for upgrading visitor functionality
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+  const [upgradingVisitor, setUpgradingVisitor] = useState<EventVisitor | null>(null);
 
   const canCaptureVisitors = user?.role === 'admin' || user?.role === 'secretary';
 
@@ -49,6 +55,16 @@ export function EventVisitorsSection() {
     setSelectedVisitor(null);
   };
 
+  const handleUpgradeClick = (visitor: EventVisitor) => {
+    setUpgradingVisitor(visitor);
+    setShowUpgradeModal(true);
+  };
+
+  const handleCloseUpgradeModal = () => {
+    setShowUpgradeModal(false);
+    setUpgradingVisitor(null);
+  };
+  // ... existing container/item variants ...
   const container = {
     hidden: { opacity: 0 },
     show: {
@@ -63,6 +79,42 @@ export function EventVisitorsSection() {
     hidden: { opacity: 0, y: 20 },
     show: { opacity: 1, y: 0 }
   };
+  // ... render ... 
+  // Inside map, add button:
+  /* 
+                       {canCaptureVisitors && (
+                        <div className="flex gap-2">
+                           <motion.button
+                              // ... existing edit button
+                            >
+                              <EditIcon className="w-4 h-4" />
+                            </motion.button>
+                            
+                            <motion.button
+                              whileHover={{ scale: 1.05 }}
+                              whileTap={{ scale: 0.95 }}
+                              onClick={() => handleUpgradeClick(visitor)}
+                              title="Upgrade to Member"
+                              className="p-2 bg-emerald-100 text-emerald-600 rounded-lg hover:bg-emerald-200 transition-colors"
+                            >
+                              <UserCheckIcon className="w-4 h-4" />
+                            </motion.button>
+                        </div>
+                       )}
+  */
+
+  // Add Modal at bottom:
+  /* 
+      <AddMemberModal 
+        isOpen={showUpgradeModal}
+        onClose={handleCloseUpgradeModal}
+        initialData={upgradingVisitor ? {
+          name: upgradingVisitor.name,
+          email: upgradingVisitor.email,
+          phone: upgradingVisitor.phone
+        } : undefined}
+      />
+  */
 
   return <>
     <motion.div variants={container} initial="hidden" animate="show" className="p-6 space-y-6">
@@ -153,14 +205,25 @@ export function EventVisitorsSection() {
                       <p>{visitor.captureTime}</p>
                     </div>
                     {canCaptureVisitors && (
-                      <motion.button
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        onClick={() => handleEditClick(visitor)}
-                        className="p-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors"
-                      >
-                        <EditIcon className="w-4 h-4" />
-                      </motion.button>
+                      <div className="flex gap-2">
+                        <motion.button
+                          whileHover={{ scale: 1.05 }}
+                          whileTap={{ scale: 0.95 }}
+                          onClick={() => handleEditClick(visitor)}
+                          className="p-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors"
+                        >
+                          <EditIcon className="w-4 h-4" />
+                        </motion.button>
+                        <motion.button
+                          whileHover={{ scale: 1.05 }}
+                          whileTap={{ scale: 0.95 }}
+                          onClick={() => handleUpgradeClick(visitor)}
+                          title="Upgrade to Member"
+                          className="p-2 bg-emerald-100 text-emerald-600 rounded-lg hover:bg-emerald-200 transition-colors"
+                        >
+                          <UserCheckIcon className="w-4 h-4" />
+                        </motion.button>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -207,6 +270,15 @@ export function EventVisitorsSection() {
       isOpen={showEditModal}
       onClose={handleCloseEditModal}
       visitor={selectedVisitor}
+    />
+    <AddMemberModal
+      isOpen={showUpgradeModal}
+      onClose={handleCloseUpgradeModal}
+      initialData={upgradingVisitor ? {
+        name: upgradingVisitor.name,
+        email: upgradingVisitor.email,
+        phone: upgradingVisitor.phone
+      } : undefined}
     />
   </>;
 }

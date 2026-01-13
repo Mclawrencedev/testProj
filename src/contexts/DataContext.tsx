@@ -1,4 +1,4 @@
-import React, { useState, createContext, useContext } from 'react';
+import { useState, createContext, useContext, ReactNode } from 'react';
 export interface Offering {
   id: string;
   userId: string;
@@ -37,6 +37,7 @@ export interface Member {
   suspensionType?: 'permanent' | 'temporary';
   isBaptized?: boolean;
   isCommittee?: boolean;
+  isYouth?: boolean;
 }
 export interface InventoryItem {
   id: string;
@@ -65,7 +66,7 @@ export interface AttendanceEvent {
   status: 'scheduled' | 'completed';
   createdBy: string;
   recordedBy?: string;
-  attendeeRestriction?: 'all' | 'baptized' | 'committee';
+  attendeeRestriction?: 'all' | 'baptized' | 'committee' | 'youth';
 }
 export interface Announcement {
   id: string;
@@ -161,6 +162,8 @@ interface DataContextType {
   contributeToMission: (activityId: string, userId: string, userName: string, amount: number) => void;
   memberActivities: MemberActivity[];
   addMemberActivity: (activity: Omit<MemberActivity, 'id'>) => void;
+  currency: 'USD' | 'ZMW';
+  setCurrency: (currency: 'USD' | 'ZMW') => void;
 }
 const DataContext = createContext<DataContextType | undefined>(undefined);
 // Mock initial data
@@ -368,6 +371,7 @@ export function DataProvider({
   const [eventVisitors, setEventVisitors] = useState<EventVisitor[]>(INITIAL_EVENT_VISITORS);
   const [missionActivities, setMissionActivities] = useState<MissionActivity[]>(INITIAL_MISSION_ACTIVITIES);
   const [memberActivities, setMemberActivities] = useState<MemberActivity[]>(INITIAL_MEMBER_ACTIVITIES);
+  const [currency, setCurrency] = useState<'USD' | 'ZMW'>('USD');
   const addOffering = (offering: Omit<Offering, 'id'>) => {
     const newOffering = {
       ...offering,
@@ -407,7 +411,7 @@ export function DataProvider({
   const deleteMember = (id: string) => {
     setMembers(prev => prev.filter(m => m.id !== id));
   };
-  const changeUserRole = (memberId: string, newRole: Member['role'], changedBy: string) => {
+  const changeUserRole = (memberId: string, newRole: Member['role'], _changedBy: string) => {
     setMembers(prev => prev.map(m => {
       if (m.id === memberId) {
         return {
@@ -612,10 +616,12 @@ export function DataProvider({
     addMissionActivity,
     contributeToMission,
     memberActivities,
-    addMemberActivity
+    addMemberActivity,
+    currency,
+    setCurrency
   }}>
-      {children}
-    </DataContext.Provider>;
+    {children}
+  </DataContext.Provider>;
 }
 export function useData() {
   const context = useContext(DataContext);

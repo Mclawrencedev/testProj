@@ -51,14 +51,14 @@ export function DonateToProjectModal({
   };
   if (!project) return null;
   return <AnimatePresence>
-      {isOpen && <motion.div initial={{
+    {isOpen && <motion.div initial={{
       opacity: 0
     }} animate={{
       opacity: 1
     }} exit={{
       opacity: 0
     }} className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-6" onClick={onClose}>
-          <motion.div initial={{
+      <motion.div initial={{
         scale: 0.9,
         opacity: 0
       }} animate={{
@@ -68,58 +68,58 @@ export function DonateToProjectModal({
         scale: 0.9,
         opacity: 0
       }} onClick={e => e.stopPropagation()} className="bg-white rounded-3xl p-8 max-w-md w-full space-y-6">
-            <div className="flex items-center justify-between">
-              <h3 className="text-2xl font-bold text-slate-900">
-                Support Project
-              </h3>
-              <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-xl transition-colors">
-                <X className="w-5 h-5" />
-              </button>
+        <div className="flex items-center justify-between">
+          <h3 className="text-2xl font-bold text-slate-900">
+            Support Project
+          </h3>
+          <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-xl transition-colors">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Project Info */}
+        <div className={`bg-gradient-to-br ${project.gradient} rounded-2xl p-6 text-white`}>
+          <h4 className="font-bold text-xl mb-2">{project.name}</h4>
+          <p className="text-white/90 text-sm">{project.location}</p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Logged-in User Info */}
+          {!isGuest && <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-blue-200 rounded-2xl p-5">
+            <div className="flex items-center gap-3 mb-2">
+              <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center">
+                <UserIcon className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-slate-600">
+                  Donating as
+                </p>
+                <p className="font-bold text-slate-900">{user.name}</p>
+              </div>
             </div>
+            <p className="text-xs text-slate-600">
+              Your donation will be recorded under your name for tracking
+              and receipts.
+            </p>
+          </div>}
 
-            {/* Project Info */}
-            <div className={`bg-gradient-to-br ${project.gradient} rounded-2xl p-6 text-white`}>
-              <h4 className="font-bold text-xl mb-2">{project.name}</h4>
-              <p className="text-white/90 text-sm">{project.location}</p>
-            </div>
+          {/* Guest Options */}
+          {isGuest && <>
+            {/* Anonymous Toggle */}
+            <label className="flex items-center gap-3 p-4 bg-amber-50 rounded-2xl cursor-pointer border-2 border-amber-200">
+              <input type="checkbox" checked={isAnonymous} onChange={e => setIsAnonymous(e.target.checked)} className="w-5 h-5 rounded accent-amber-600" />
+              <div className="flex-1">
+                <span className="font-semibold text-slate-900 block">
+                  Donate Anonymously
+                </span>
+                <span className="text-xs text-slate-600">
+                  Your name won't be displayed publicly
+                </span>
+              </div>
+            </label>
 
-            <form onSubmit={handleSubmit} className="space-y-5">
-              {/* Logged-in User Info */}
-              {!isGuest && <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-blue-200 rounded-2xl p-5">
-                  <div className="flex items-center gap-3 mb-2">
-                    <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center">
-                      <UserIcon className="w-5 h-5 text-white" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-slate-600">
-                        Donating as
-                      </p>
-                      <p className="font-bold text-slate-900">{user.name}</p>
-                    </div>
-                  </div>
-                  <p className="text-xs text-slate-600">
-                    Your donation will be recorded under your name for tracking
-                    and receipts.
-                  </p>
-                </div>}
-
-              {/* Guest Options */}
-              {isGuest && <>
-                  {/* Anonymous Toggle */}
-                  <label className="flex items-center gap-3 p-4 bg-amber-50 rounded-2xl cursor-pointer border-2 border-amber-200">
-                    <input type="checkbox" checked={isAnonymous} onChange={e => setIsAnonymous(e.target.checked)} className="w-5 h-5 rounded accent-amber-600" />
-                    <div className="flex-1">
-                      <span className="font-semibold text-slate-900 block">
-                        Donate Anonymously
-                      </span>
-                      <span className="text-xs text-slate-600">
-                        Your name won't be displayed publicly
-                      </span>
-                    </div>
-                  </label>
-
-                  {/* Donor Name (for guests only if not anonymous) */}
-                  {!isAnonymous && <motion.div initial={{
+            {/* Donor Name (for guests only if not anonymous) */}
+            {!isAnonymous && <motion.div initial={{
               opacity: 0,
               height: 0
             }} animate={{
@@ -129,46 +129,46 @@ export function DonateToProjectModal({
               opacity: 0,
               height: 0
             }} className="space-y-2">
-                      <label className="block text-sm font-semibold text-slate-700">
-                        Your Name (Optional)
-                      </label>
-                      <div className="relative">
-                        <UserIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                        <input type="text" value={donorName} onChange={e => setDonorName(e.target.value)} placeholder="Enter your name" className="w-full pl-12 pr-4 py-3 border-2 border-slate-200 rounded-2xl focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 focus:outline-none transition-all font-medium" />
-                      </div>
-                    </motion.div>}
-                </>}
-
-              {/* Amount */}
-              <div className="space-y-2">
-                <label className="block text-sm font-semibold text-slate-700">
-                  Donation Amount
-                </label>
-                <div className="relative">
-                  <DollarSignIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-6 h-6 text-slate-400" />
-                  <input type="number" step="0.01" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0.00" className="w-full pl-14 pr-4 py-4 border-2 border-slate-200 rounded-2xl focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 focus:outline-none text-xl font-semibold transition-all" required />
-                </div>
+              <label className="block text-sm font-semibold text-slate-700">
+                Your Name (Optional)
+              </label>
+              <div className="relative">
+                <UserIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                <input type="text" value={donorName} onChange={e => setDonorName(e.target.value)} placeholder="Enter your name" className="w-full pl-12 pr-4 py-3 border-2 border-slate-200 rounded-2xl focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 focus:outline-none transition-all font-medium" />
               </div>
+            </motion.div>}
+          </>}
 
-              {/* Quick Amounts */}
-              <div className="grid grid-cols-4 gap-2">
-                {[25, 50, 100, 250].map(quickAmount => <button key={quickAmount} type="button" onClick={() => setAmount(quickAmount.toString())} className="px-3 py-2 bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-amber-700 rounded-xl text-sm font-semibold transition-all">
-                    ${quickAmount}
-                  </button>)}
-              </div>
+          {/* Amount */}
+          <div className="space-y-2">
+            <label className="block text-sm font-semibold text-slate-700">
+              Donation Amount
+            </label>
+            <div className="relative">
+              <DollarSignIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-6 h-6 text-slate-400" />
+              <input type="number" step="0.01" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0.00" className="w-full pl-14 pr-4 py-4 border-2 border-slate-200 rounded-2xl focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 focus:outline-none text-xl font-semibold transition-all" required />
+            </div>
+          </div>
 
-              {/* Submit Buttons */}
-              <div className="flex gap-3 pt-4">
-                <button type="button" onClick={onClose} className="flex-1 px-6 py-3 bg-slate-100 text-slate-700 rounded-2xl font-semibold hover:bg-slate-200 transition-colors">
-                  Cancel
-                </button>
-                <button type="submit" disabled={!amount || parseFloat(amount) <= 0} className="flex-1 px-6 py-3 bg-gradient-to-r from-amber-500 to-orange-600 text-white rounded-2xl font-semibold shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50">
-                  <HeartIcon className="w-5 h-5" fill="white" />
-                  Donate
-                </button>
-              </div>
-            </form>
-          </motion.div>
-        </motion.div>}
-    </AnimatePresence>;
+          {/* Quick Amounts */}
+          <div className="grid grid-cols-4 gap-2">
+            {[25, 50, 100, 250].map(quickAmount => <button key={quickAmount} type="button" onClick={() => setAmount(quickAmount.toString())} className="px-3 py-2 bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-amber-700 rounded-xl text-sm font-semibold transition-all">
+              ${quickAmount}
+            </button>)}
+          </div>
+
+          {/* Submit Buttons */}
+          <div className="flex gap-3 pt-4">
+            <button type="button" onClick={onClose} className="flex-1 px-6 py-3 bg-slate-100 text-slate-700 rounded-2xl font-semibold hover:bg-slate-200 transition-colors">
+              Cancel
+            </button>
+            <button type="submit" disabled={!amount || parseFloat(amount) <= 0} className="flex-1 px-6 py-3 bg-gradient-to-r from-amber-500 to-orange-600 text-white rounded-2xl font-semibold shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50">
+              <HeartIcon className="w-5 h-5" fill="white" />
+              Donate
+            </button>
+          </div>
+        </form>
+      </motion.div>
+    </motion.div>}
+  </AnimatePresence>;
 }
