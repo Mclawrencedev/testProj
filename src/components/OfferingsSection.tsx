@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { DollarSignIcon, CalendarIcon, TrendingUpIcon, SparklesIcon, UserIcon, HeartIcon } from 'lucide-react';
+import { DollarSignIcon, CalendarIcon, TrendingUpIcon, SparklesIcon, UserIcon, HeartIcon, X } from 'lucide-react';
 import { useData } from '../contexts/DataContext';
 import { useAuth } from '../contexts/AuthContext';
 import { PaymentPromptModal } from './modals/PaymentPromptModal';
@@ -43,17 +43,31 @@ export function OfferingsSection() {
   const {
     offerings,
     addOffering,
-    currency
+    currency,
+    members
   } = useData();
   const {
     user
   } = useAuth();
+
+  const isTreasurer = user?.role === 'admin' || user?.role === 'treasurer';
+  const currencySymbol = currency === 'USD' ? '$' : 'K';
+
+  // All non-guest users start on 'give' view
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
   const [viewMode, setViewMode] = useState<'give' | 'today' | 'history'>('give');
   const [isPaymentPromptOpen, setIsPaymentPromptOpen] = useState(false);
   const [pendingOfferings, setPendingOfferings] = useState<Record<string, string> | null>(null);
 
-  const isTreasurer = user?.role === 'admin' || user?.role === 'treasurer';
+  // Cash offering state for admin/treasurer
+  const [showCashOfferingModal, setShowCashOfferingModal] = useState(false);
+  const [cashOfferingMode, setCashOfferingMode] = useState<'single' | 'bulk'>('single');
+  const [selectedMember, setSelectedMember] = useState('');
+  const [cashOfferingType, setCashOfferingType] = useState('');
+  const [cashAmount, setCashAmount] = useState('');
+
+  // Bulk cash offering state
+  const [bulkCashOfferings, setBulkCashOfferings] = useState<Array<{ memberId: string, typeId: string, amount: string }>>([]);
 
   // Filter offerings
   const userOfferings = isTreasurer
@@ -93,6 +107,77 @@ export function OfferingsSection() {
       setPendingOfferings(newOfferings);
       setIsPaymentPromptOpen(true);
     }
+  };
+
+  const addBulkCashOffering = () => {
+    setBulkCashOfferings([...bulkCashOfferings, { memberId: '', typeId: '', amount: '' }]);
+  };
+
+  const removeBulkCashOffering = (index: number) => {
+    setBulkCashOfferings(bulkCashOfferings.filter((_, i) => i !== index));
+  };
+
+  const updateBulkCashOffering = (index: number, field: 'memberId' | 'typeId' | 'amount', value: string) => {
+    const updated = [...bulkCashOfferings];
+    updated[index][field] = value;
+    setBulkCashOfferings(updated);
+  };
+
+  const handleCashOfferingSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (cashOfferingMode === 'single') {
+      if (!cashAmount || !cashOfferingType || !selectedMember) return;
+
+      const member = members.find(m => m.id === selectedMember);
+      if (!member) return;
+
+      const offeringType = OFFERING_TYPES.find(t => t.id === cashOfferingType);
+      if (!offeringType) return;
+
+      addOffering({
+        userId: member.email,
+        userName: member.name,
+        type: offeringType.name,
+        amount: parseFloat(cashAmount),
+        date: new Date().toISOString().split('T')[0],
+        method: 'Cash',
+        currency
+      });
+
+      alert(`Cash offering of ${currencySymbol}${cashAmount} recorded for ${member.name}`);
+    } else {
+      // Bulk mode
+      let successCount = 0;
+      bulkCashOfferings.forEach(offering => {
+        if (offering.memberId && offering.typeId && offering.amount && parseFloat(offering.amount) > 0) {
+          const member = members.find(m => m.id === offering.memberId);
+          const offeringType = OFFERING_TYPES.find(t => t.id === offering.typeId);
+
+          if (member && offeringType) {
+            addOffering({
+              userId: member.email,
+              userName: member.name,
+              type: offeringType.name,
+              amount: parseFloat(offering.amount),
+              date: new Date().toISOString().split('T')[0],
+              method: 'Cash',
+              currency
+            });
+            successCount++;
+          }
+        }
+      });
+
+      alert(`${successCount} cash offerings recorded successfully!`);
+      setBulkCashOfferings([]);
+    }
+
+    setShowCashOfferingModal(false);
+    setSelectedMember('');
+    setCashOfferingType('');
+    setCashAmount('');
+    setViewMode('today');
   };
 
   const completePayment = (method: string) => {
@@ -193,7 +278,7 @@ export function OfferingsSection() {
                       </h3>
                       <div className="relative">
                         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold">
-                          {currency === 'USD' ? '$' : 'K'}
+                          {currencySymbol}
                         </span>
                         <input type="number" step="0.01" value={newOfferings[type.id]} onChange={e => handleAmountChange(type.id, e.target.value)} placeholder="0.00" className="w-full pl-8 pr-3 py-2 border-2 border-slate-200 rounded-xl focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:outline-none text-lg font-semibold transition-all" />
                       </div>
@@ -204,7 +289,7 @@ export function OfferingsSection() {
 
               <motion.button type="submit" disabled={totalNewAmount === 0} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="w-full bg-gradient-to-r from-amber-500 to-orange-600 text-white py-4 rounded-2xl font-bold shadow-xl shadow-amber-500/30 hover:shadow-2xl hover:shadow-amber-500/40 transition-all flex items-center justify-center gap-3 text-lg disabled:opacity-50 disabled:cursor-not-allowed">
                 <SparklesIcon className="w-5 h-5" />
-                Proceed to Payment {totalNewAmount > 0 ? `(${currency === 'USD' ? '$' : 'K'}${totalNewAmount.toFixed(2)})` : ''}
+                Proceed to Payment {totalNewAmount > 0 ? `(${currencySymbol}${totalNewAmount.toFixed(2)})` : ''}
               </motion.button>
             </form>
           </motion.div>
@@ -234,7 +319,7 @@ export function OfferingsSection() {
                   </span>
                 </div>
                 <p className="text-5xl font-bold mb-3">
-                  {currency === 'USD' ? '$' : 'K'}{totalToday.toLocaleString()}
+                  {currencySymbol}{totalToday.toLocaleString()}
                 </p>
                 <div className="flex items-center gap-2">
                   <TrendingUpIcon className="w-4 h-4" />
@@ -244,6 +329,19 @@ export function OfferingsSection() {
                 </div>
               </div>
             </motion.div>
+
+            {/* Add Cash Offering Button for Admin/Treasurer */}
+            {isTreasurer && (
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => setShowCashOfferingModal(true)}
+                className="w-full bg-gradient-to-r from-blue-500 to-indigo-600 text-white py-4 rounded-2xl font-bold shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 mb-6"
+              >
+                <UserIcon className="w-5 h-5" />
+                Add Cash Offering for Member
+              </motion.button>
+            )}
 
             {/* Offerings List */}
             <div className="space-y-3">
@@ -267,7 +365,7 @@ export function OfferingsSection() {
                     </div>}
                   </div>
                   <p className="text-3xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">
-                    {currency === 'USD' ? '$' : 'K'}{offering.amount.toLocaleString()}
+                    {currencySymbol}{offering.amount.toLocaleString()}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -298,7 +396,7 @@ export function OfferingsSection() {
                     <h4 className="font-bold text-slate-900 text-lg">{type}</h4>
                     <div className="text-right">
                       <p className="text-2xl font-bold text-emerald-600">
-                        {currency === 'USD' ? '$' : 'K'}{typeTotal.toLocaleString()}
+                        {currencySymbol}{typeTotal.toLocaleString()}
                       </p>
                       <p className="text-sm text-slate-600">
                         {typeOfferings.length} offerings
@@ -316,7 +414,7 @@ export function OfferingsSection() {
                         </p>
                       </div>
                       <p className="font-bold text-emerald-600">
-                        {currency === 'USD' ? '$' : 'K'}{offering.amount.toLocaleString()}
+                        {currencySymbol}{offering.amount.toLocaleString()}
                       </p>
                     </div>)}
                   </div>
@@ -335,6 +433,196 @@ export function OfferingsSection() {
       onComplete={completePayment}
       amount={totalNewAmount.toFixed(2)}
     />
+
+    {/* Cash Offering Modal for Admin/Treasurer */}
+    <AnimatePresence>
+      {showCashOfferingModal && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-6" onClick={() => setShowCashOfferingModal(false)}>
+          <motion.div
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.9, opacity: 0 }}
+            onClick={e => e.stopPropagation()}
+            className="bg-white rounded-3xl p-8 max-w-2xl w-full space-y-6 max-h-[90vh] overflow-y-auto"
+          >
+            <h3 className="text-2xl font-bold text-slate-900">Add Cash Offering</h3>
+            <p className="text-slate-600">Record cash offerings for members</p>
+
+            {/* Mode Toggle */}
+            <div className="flex gap-2 bg-slate-100 p-1 rounded-xl">
+              <button
+                type="button"
+                onClick={() => setCashOfferingMode('single')}
+                className={`flex-1 px-4 py-2 rounded-lg font-semibold transition-all ${cashOfferingMode === 'single'
+                  ? 'bg-white text-blue-600 shadow-md'
+                  : 'text-slate-600 hover:text-slate-900'
+                  }`}
+              >
+                Single Entry
+              </button>
+              <button
+                type="button"
+                onClick={() => setCashOfferingMode('bulk')}
+                className={`flex-1 px-4 py-2 rounded-lg font-semibold transition-all ${cashOfferingMode === 'bulk'
+                  ? 'bg-white text-blue-600 shadow-md'
+                  : 'text-slate-600 hover:text-slate-900'
+                  }`}
+              >
+                Bulk Entry
+              </button>
+            </div>
+
+            <form onSubmit={handleCashOfferingSubmit} className="space-y-4">
+              {cashOfferingMode === 'single' ? (
+                <>
+                  {/* Single Mode Fields */}
+                  <div className="space-y-2">
+                    <label className="block text-sm font-semibold text-slate-700">Select Member</label>
+                    <select
+                      value={selectedMember}
+                      onChange={e => setSelectedMember(e.target.value)}
+                      className="w-full px-4 py-3 border-2 border-slate-200 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 focus:outline-none transition-all"
+                      required
+                    >
+                      <option value="">Choose a member...</option>
+                      {members.map(member => (
+                        <option key={member.id} value={member.id}>
+                          {member.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="block text-sm font-semibold text-slate-700">Offering Type</label>
+                    <select
+                      value={cashOfferingType}
+                      onChange={e => setCashOfferingType(e.target.value)}
+                      className="w-full px-4 py-3 border-2 border-slate-200 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 focus:outline-none transition-all"
+                      required
+                    >
+                      <option value="">Choose type...</option>
+                      {OFFERING_TYPES.map(type => (
+                        <option key={type.id} value={type.id}>
+                          {type.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="block text-sm font-semibold text-slate-700">Amount</label>
+                    <div className="relative">
+                      {currency === 'ZMW' ?
+                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-lg font-bold text-slate-400 font-sans">K</span> :
+                        <DollarSignIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                      }
+                      <input
+                        type="number"
+                        step="0.01"
+                        value={cashAmount}
+                        onChange={e => setCashAmount(e.target.value)}
+                        placeholder="0.00"
+                        className="w-full pl-12 pr-4 py-3 border-2 border-slate-200 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 focus:outline-none text-lg font-semibold transition-all"
+                        required
+                      />
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  {/* Bulk Mode Fields */}
+                  <div className="space-y-3">
+                    {bulkCashOfferings.length === 0 && (
+                      <p className="text-center text-slate-500 py-4">No offerings added yet. Click "Add Entry" to start.</p>
+                    )}
+                    {bulkCashOfferings.map((offering, index) => (
+                      <div key={index} className="bg-slate-50 p-4 rounded-2xl space-y-3 relative">
+                        <button
+                          type="button"
+                          onClick={() => removeBulkCashOffering(index)}
+                          className="absolute top-2 right-2 p-1 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition-colors"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+
+                        <div className="grid grid-cols-3 gap-2">
+                          <select
+                            value={offering.memberId}
+                            onChange={e => updateBulkCashOffering(index, 'memberId', e.target.value)}
+                            className="px-3 py-2 border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:outline-none text-sm"
+                            required
+                          >
+                            <option value="">Member...</option>
+                            {members.map(member => (
+                              <option key={member.id} value={member.id}>
+                                {member.name}
+                              </option>
+                            ))}
+                          </select>
+
+                          <select
+                            value={offering.typeId}
+                            onChange={e => updateBulkCashOffering(index, 'typeId', e.target.value)}
+                            className="px-3 py-2 border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:outline-none text-sm"
+                            required
+                          >
+                            <option value="">Type...</option>
+                            {OFFERING_TYPES.map(type => (
+                              <option key={type.id} value={type.id}>
+                                {type.name}
+                              </option>
+                            ))}
+                          </select>
+
+                          <input
+                            type="number"
+                            step="0.01"
+                            value={offering.amount}
+                            onChange={e => updateBulkCashOffering(index, 'amount', e.target.value)}
+                            placeholder={`Amount (${currencySymbol})`}
+                            className="px-3 py-2 border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:outline-none text-sm font-semibold"
+                            required
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={addBulkCashOffering}
+                    className="w-full py-3 border-2 border-dashed border-blue-300 text-blue-600 rounded-2xl font-semibold hover:bg-blue-50 transition-all"
+                  >
+                    + Add Entry
+                  </button>
+                </>
+              )}
+
+              <div className="flex gap-3 pt-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowCashOfferingModal(false);
+                    setBulkCashOfferings([]);
+                  }}
+                  className="flex-1 px-6 py-3 bg-slate-100 text-slate-700 rounded-2xl font-semibold hover:bg-slate-200 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={cashOfferingMode === 'bulk' && bulkCashOfferings.length === 0}
+                  className="flex-1 px-6 py-3 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-2xl font-semibold shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Record {cashOfferingMode === 'bulk' ? `${bulkCashOfferings.length} Offerings` : 'Offering'}
+                </button>
+              </div>
+            </form>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
 
   </>;
 }

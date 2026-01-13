@@ -5,29 +5,39 @@ import { ViewReportModal } from './modals/ViewReportModal';
 import { useData } from '../contexts/DataContext';
 
 export function ReportsSection() {
-  const { currency } = useData();
+  const {
+    currency,
+    offerings,
+    members,
+    attendanceEvents
+  } = useData();
   const [showReportModal, setShowReportModal] = useState(false);
   const [selectedReport, setSelectedReport] = useState<'financial' | 'attendance' | 'membership' | null>(null);
 
   const currencySymbol = currency === 'USD' ? '$' : 'K';
 
+  // Calculate dynamic stats
+  const totalMonthlyOfferings = offerings.reduce((sum, o) => sum + o.amount, 0);
+  const totalAttendance = attendanceEvents.reduce((sum, a) => sum + (a.actual || 0), 0);
+  const avgAttendance = attendanceEvents.length > 0 ? Math.round(totalAttendance / attendanceEvents.length) : 0;
+
   const stats = [{
     label: 'Total Members',
-    value: '342',
+    value: members.length.toString(),
     change: '+12',
     icon: UsersIcon,
     color: 'from-blue-500 to-cyan-500',
     bg: 'bg-blue-50'
   }, {
     label: 'Monthly Offerings',
-    value: `${currencySymbol}45,230`,
+    value: `${currencySymbol}${totalMonthlyOfferings.toLocaleString()}`,
     change: '+8%',
     icon: DollarSignIcon,
     color: 'from-emerald-500 to-teal-500',
     bg: 'bg-emerald-50'
   }, {
     label: 'Avg Attendance',
-    value: '287',
+    value: avgAttendance.toString(),
     change: '+5%',
     icon: TrendingUpIcon,
     color: 'from-indigo-500 to-purple-500',

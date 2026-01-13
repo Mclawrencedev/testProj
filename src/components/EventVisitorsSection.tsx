@@ -12,7 +12,8 @@ import { AddMemberModal } from './modals/AddMemberModal';
 export function EventVisitorsSection() {
   const {
     eventVisitors,
-    attendanceEvents
+    attendanceEvents,
+    members
   } = useData();
   const {
     user
@@ -29,6 +30,14 @@ export function EventVisitorsSection() {
   const [upgradingVisitor, setUpgradingVisitor] = useState<EventVisitor | null>(null);
 
   const canCaptureVisitors = user?.role === 'admin' || user?.role === 'secretary';
+
+  // Helper function to check if visitor is now a member
+  const isVisitorNowMember = (visitor: EventVisitor) => {
+    return members.some(member =>
+      member.email.toLowerCase() === visitor.email?.toLowerCase() ||
+      member.phone === visitor.phone
+    );
+  };
 
   // Get public events (where visitors can attend)
   const publicEvents = attendanceEvents.filter(e => e.eventType === 'Service' || e.eventType === 'Special Event');
@@ -186,74 +195,87 @@ export function EventVisitorsSection() {
           </div>
         ) : (
           <div className="space-y-3">
-            {eventVisitors.map((visitor, index) => (
-              <motion.div
-                key={visitor.id}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: index * 0.05 }}
-                className="bg-white border-2 border-slate-200 rounded-2xl p-5 hover:shadow-lg transition-all"
-              >
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex-1">
-                    <h4 className="font-bold text-slate-900 text-lg">{visitor.name}</h4>
-                    <p className="text-xs text-slate-500 mt-1">Event: {visitor.eventName}</p>
-                  </div>
-                  <div className="flex flex-col items-end gap-2">
-                    <div className="text-right text-xs text-slate-500">
-                      <p className="font-medium">{visitor.captureDate}</p>
-                      <p>{visitor.captureTime}</p>
+            {eventVisitors.map((visitor, index) => {
+              const isMember = isVisitorNowMember(visitor);
+              return (
+                <motion.div
+                  key={visitor.id}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: index * 0.05 }}
+                  className="bg-white border-2 border-slate-200 rounded-2xl p-5 hover:shadow-lg transition-all"
+                >
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <h4 className="font-bold text-slate-900 text-lg">{visitor.name}</h4>
+                        {isMember && (
+                          <span className="px-3 py-1 bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-xs font-bold rounded-full flex items-center gap-1">
+                            <UserCheckIcon className="w-3 h-3" />
+                            Member
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-500 mt-1">Event: {visitor.eventName}</p>
                     </div>
-                    {canCaptureVisitors && (
-                      <div className="flex gap-2">
-                        <motion.button
-                          whileHover={{ scale: 1.05 }}
-                          whileTap={{ scale: 0.95 }}
-                          onClick={() => handleEditClick(visitor)}
-                          className="p-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors"
-                        >
-                          <EditIcon className="w-4 h-4" />
-                        </motion.button>
-                        <motion.button
-                          whileHover={{ scale: 1.05 }}
-                          whileTap={{ scale: 0.95 }}
-                          onClick={() => handleUpgradeClick(visitor)}
-                          title="Upgrade to Member"
-                          className="p-2 bg-emerald-100 text-emerald-600 rounded-lg hover:bg-emerald-200 transition-colors"
-                        >
-                          <UserCheckIcon className="w-4 h-4" />
-                        </motion.button>
+                    <div className="flex flex-col items-end gap-2">
+                      <div className="text-right text-xs text-slate-500">
+                        <p className="font-medium">{visitor.captureDate}</p>
+                        <p>{visitor.captureTime}</p>
+                      </div>
+                      {canCaptureVisitors && (
+                        <div className="flex gap-2">
+                          <motion.button
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                            onClick={() => handleEditClick(visitor)}
+                            className="p-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors"
+                          >
+                            <EditIcon className="w-4 h-4" />
+                          </motion.button>
+                          {!isMember && (
+                            <motion.button
+                              whileHover={{ scale: 1.05 }}
+                              whileTap={{ scale: 0.95 }}
+                              onClick={() => handleUpgradeClick(visitor)}
+                              title="Upgrade to Member"
+                              className="p-2 bg-emerald-100 text-emerald-600 rounded-lg hover:bg-emerald-200 transition-colors"
+                            >
+                              <UserCheckIcon className="w-4 h-4" />
+                            </motion.button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    {visitor.email && (
+                      <div className="flex items-center gap-2 text-sm text-slate-600">
+                        <MailIcon className="w-4 h-4" />
+                        <span>{visitor.email}</span>
+                      </div>
+                    )}
+                    {visitor.phone && (
+                      <div className="flex items-center gap-2 text-sm text-slate-600">
+                        <PhoneIcon className="w-4 h-4" />
+                        <span>{visitor.phone}</span>
                       </div>
                     )}
                   </div>
-                </div>
 
-                <div className="space-y-2">
-                  {visitor.email && (
-                    <div className="flex items-center gap-2 text-sm text-slate-600">
-                      <MailIcon className="w-4 h-4" />
-                      <span>{visitor.email}</span>
+                  {visitor.notes && (
+                    <div className="mt-3 pt-3 border-t border-slate-200">
+                      <p className="text-sm text-slate-600"><span className="font-semibold">Notes:</span> {visitor.notes}</p>
                     </div>
                   )}
-                  {visitor.phone && (
-                    <div className="flex items-center gap-2 text-sm text-slate-600">
-                      <PhoneIcon className="w-4 h-4" />
-                      <span>{visitor.phone}</span>
-                    </div>
-                  )}
-                </div>
 
-                {visitor.notes && (
-                  <div className="mt-3 pt-3 border-t border-slate-200">
-                    <p className="text-sm text-slate-600"><span className="font-semibold">Notes:</span> {visitor.notes}</p>
+                  <div className="mt-3 text-xs text-slate-500">
+                    <p>Captured by: {visitor.capturedBy}</p>
                   </div>
-                )}
-
-                <div className="mt-3 text-xs text-slate-500">
-                  <p>Captured by: {visitor.capturedBy}</p>
-                </div>
-              </motion.div>
-            ))}
+                </motion.div>
+              );
+            })}
           </div>
         )}
       </motion.div>
