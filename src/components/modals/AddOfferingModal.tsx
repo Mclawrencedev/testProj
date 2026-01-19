@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, DollarSignIcon, CheckCircleIcon } from 'lucide-react';
 import { useData } from '../../contexts/DataContext';
 import { useAuth } from '../../contexts/AuthContext';
+import { SearchableSelect } from '../SearchableSelect';
 interface AddOfferingModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -13,7 +14,8 @@ export function AddOfferingModal({
   onClose
 }: AddOfferingModalProps) {
   const {
-    addOffering
+    addOffering,
+    currency
   } = useData();
   const {
     user
@@ -30,7 +32,8 @@ export function AddOfferingModal({
       type: offeringType,
       amount: parseFloat(amount),
       date: new Date().toISOString().split('T')[0],
-      method
+      method,
+      currency
     });
     setAmount('');
     setOfferingType(OFFERING_TYPES[0]);
@@ -70,11 +73,13 @@ export function AddOfferingModal({
                 <label className="block text-sm font-semibold text-slate-700">
                   Offering Type
                 </label>
-                <select value={offeringType} onChange={e => setOfferingType(e.target.value)} className="w-full px-4 py-3 border-2 border-slate-200 rounded-2xl focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 focus:outline-none font-medium transition-all bg-white" required>
-                  {OFFERING_TYPES.map(type => <option key={type} value={type}>
-                      {type}
-                    </option>)}
-                </select>
+                <SearchableSelect
+                  value={offeringType}
+                  onChange={setOfferingType}
+                  options={OFFERING_TYPES.map(type => ({ value: type, label: type }))}
+                  placeholder="Select offering type..."
+                  required
+                />
               </div>
 
               {/* Amount */}

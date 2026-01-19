@@ -4,6 +4,7 @@ import { DollarSignIcon, CalendarIcon, TrendingUpIcon, SparklesIcon, UserIcon, H
 import { useData } from '../contexts/DataContext';
 import { useAuth } from '../contexts/AuthContext';
 import { PaymentPromptModal } from './modals/PaymentPromptModal';
+import { SearchableSelect } from './SearchableSelect';
 
 const OFFERING_TYPES = [{
   id: 'tithes',
@@ -481,19 +482,13 @@ export function OfferingsSection() {
                   {/* Single Mode Fields */}
                   <div className="space-y-2">
                     <label className="block text-sm font-semibold text-slate-700">Select Member</label>
-                    <select
+                    <SearchableSelect
                       value={selectedMember}
-                      onChange={e => setSelectedMember(e.target.value)}
-                      className="w-full px-4 py-3 border-2 border-slate-200 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 focus:outline-none transition-all"
+                      onChange={setSelectedMember}
+                      options={members.map(member => ({ value: member.id, label: member.name }))}
+                      placeholder="Choose a member..."
                       required
-                    >
-                      <option value="">Choose a member...</option>
-                      {members.map(member => (
-                        <option key={member.id} value={member.id}>
-                          {member.name}
-                        </option>
-                      ))}
-                    </select>
+                    />
                   </div>
 
                   <div className="space-y-2">
@@ -550,33 +545,23 @@ export function OfferingsSection() {
                         </button>
 
                         <div className="grid grid-cols-3 gap-2">
-                          <select
+                          <SearchableSelect
                             value={offering.memberId}
-                            onChange={e => updateBulkCashOffering(index, 'memberId', e.target.value)}
-                            className="px-3 py-2 border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:outline-none text-sm"
+                            onChange={(value) => updateBulkCashOffering(index, 'memberId', value)}
+                            options={members.map(member => ({ value: member.id, label: member.name }))}
+                            placeholder="Member..."
+                            className="text-sm"
                             required
-                          >
-                            <option value="">Member...</option>
-                            {members.map(member => (
-                              <option key={member.id} value={member.id}>
-                                {member.name}
-                              </option>
-                            ))}
-                          </select>
+                          />
 
-                          <select
+                          <SearchableSelect
                             value={offering.typeId}
-                            onChange={e => updateBulkCashOffering(index, 'typeId', e.target.value)}
-                            className="px-3 py-2 border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:outline-none text-sm"
+                            onChange={(value) => updateBulkCashOffering(index, 'typeId', value)}
+                            options={OFFERING_TYPES.map(type => ({ value: type.id, label: type.name }))}
+                            placeholder="Type..."
+                            className="text-sm"
                             required
-                          >
-                            <option value="">Type...</option>
-                            {OFFERING_TYPES.map(type => (
-                              <option key={type.id} value={type.id}>
-                                {type.name}
-                              </option>
-                            ))}
-                          </select>
+                          />
 
                           <input
                             type="number"

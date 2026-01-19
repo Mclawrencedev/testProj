@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, CalendarIcon, UsersIcon, ClockIcon, CheckCircleIcon, ShieldIcon } from 'lucide-react';
 import { useData } from '../../contexts/DataContext';
 import { useAuth } from '../../contexts/AuthContext';
+import { SearchableSelect } from '../SearchableSelect';
 interface CreateEventModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -93,11 +94,12 @@ export function CreateEventModal({
             <label className="block text-sm font-semibold text-slate-700">
               Event Type
             </label>
-            <select value={eventType} onChange={e => setEventType(e.target.value)} className="w-full px-4 py-3 border-2 border-slate-200 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 focus:outline-none font-medium transition-all bg-white">
-              {EVENT_TYPES.map(type => <option key={type} value={type}>
-                {type}
-              </option>)}
-            </select>
+            <SearchableSelect
+              value={eventType}
+              onChange={setEventType}
+              options={EVENT_TYPES.map(type => ({ value: type, label: type }))}
+              placeholder="Select event type..."
+            />
           </div>
 
           {eventType === 'Other' && (

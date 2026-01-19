@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, PackageIcon, CheckCircleIcon } from 'lucide-react';
+import { X, PackageIcon } from 'lucide-react';
 import { useData } from '../../contexts/DataContext';
+import { SearchableSelect } from '../SearchableSelect';
 interface AddInventoryModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -90,11 +91,12 @@ export function AddInventoryModal({
                 <label className="block text-sm font-semibold text-slate-700">
                   Category
                 </label>
-                <select value={category} onChange={e => setCategory(e.target.value)} className="w-full px-4 py-3 border-2 border-slate-200 rounded-2xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 focus:outline-none font-medium transition-all bg-white">
-                  {CATEGORIES.map(cat => <option key={cat} value={cat}>
-                      {cat}
-                    </option>)}
-                </select>
+                <SearchableSelect
+                  value={category}
+                  onChange={setCategory}
+                  options={CATEGORIES.map(cat => ({ value: cat, label: cat }))}
+                  placeholder="Select category..."
+                />
               </div>
 
               <div className="flex gap-3 pt-4">
