@@ -16,7 +16,10 @@
                 "backgroundColor": "#ffffff"
             }
         },
-        "web": {},
+        "web": {
+            "bundler": "metro",
+            "port": 8081
+        },
         "plugins": [
             "expo-asset"
         ]
